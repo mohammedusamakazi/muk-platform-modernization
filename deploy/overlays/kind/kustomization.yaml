@@ -1,0 +1,16 @@
+# Everything Northwind needs on a local or CI kind cluster.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: northwind
+resources:
+  - ../../apps
+  - ../../data
+  - ../../gateway
+  - ../../monitoring
+images:
+  - name: northwind/monolith
+    newName: ghcr.io/mohammedusamakazi/northwind-monolith
+    newTag: dev
+  - name: northwind/legacypay
+    newName: ghcr.io/mohammedusamakazi/northwind-legacypay
+    newTag: dev

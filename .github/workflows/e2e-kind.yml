@@ -1,0 +1,70 @@
+# Deploys the whole system to a throwaway kind cluster on the GitHub runner,
+# runs the smoke and load tests through the gateway, then deletes the cluster.
+name: e2e (kind)
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        description: Git ref to deploy (used by the phase matrix)
+        required: false
+        type: string
+        default: ""
+
+concurrency:
+  group: e2e-${{ github.ref }}-${{ inputs.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    name: deploy and verify ${{ inputs.ref }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref }}
+
+      - name: Load pinned versions
+        run: grep -E '^[A-Z0-9_]+=' versions.env >> "$GITHUB_ENV"
+
+      - uses: azure/setup-helm@v4
+        with:
+          version: ${{ env.HELM_VERSION }}
+      - uses: azure/setup-kubectl@v4
+        with:
+          version: ${{ env.KUBECTL_VERSION }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install kind
+        run: |
+          curl -fsSLo kind "https://kind.sigs.k8s.io/dl/${KIND_VERSION}/kind-linux-amd64"
+          sudo install kind /usr/local/bin/kind && kind version
+
+      - name: Create cluster
+        run: make cluster
+      - name: Install platform
+        run: make platform
+      - name: Build and load images
+        run: make images
+      - name: Deploy
+        run: make deploy
+      - name: Smoke tests
+        run: make smoke
+      - name: Load test
+        run: make load
+
+      - name: Diagnose
+        if: failure()
+        run: make diagnose
+      - name: Delete cluster
+        if: always()
+        run: make down

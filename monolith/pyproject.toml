@@ -1,0 +1,10 @@
+[project]
+name = "northwind-monolith"
+version = "0.1.0"
+description = "Northwind Goods legacy monolith"
+requires-python = ">=3.12"
+authors = [{ name = "Mohammed Usama Kazi" }]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

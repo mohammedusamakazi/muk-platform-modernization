@@ -1,0 +1,63 @@
+# LegacyPay stands in for a third-party gateway. It runs in-cluster only so the demo is self-contained.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: legacypay
+  labels:
+    app.kubernetes.io/name: legacypay
+    app.kubernetes.io/part-of: northwind
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: legacypay
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: legacypay
+        app.kubernetes.io/part-of: northwind
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: legacypay
+          image: northwind/legacypay
+          ports:
+            - name: http
+              containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: northwind-config
+          env:
+            - name: OTEL_SERVICE_NAME
+              value: legacypay
+            - name: LEGACYPAY_LATENCY_MS
+              value: "150"
+          readinessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 5
+          resources:
+            requests: { cpu: 25m, memory: 96Mi }
+            limits: { memory: 256Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - { name: tmp, emptyDir: {} }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: legacypay
+  labels:
+    app.kubernetes.io/name: legacypay
+spec:
+  selector:
+    app.kubernetes.io/name: legacypay
+  ports:
+    - { name: http, port: 8000, targetPort: http }

@@ -1,0 +1,101 @@
+# Reusable pipeline for one service: lint -> unit and contract tests -> image -> scan -> SBOM.
+# Called by the thin ci-<service>.yml workflows, which only add path filters.
+name: service-ci
+
+on:
+  workflow_call:
+    inputs:
+      service:
+        description: Image name suffix, e.g. "catalog"
+        required: true
+        type: string
+      path:
+        description: Folder that holds the service and its Dockerfile
+        required: true
+        type: string
+      language:
+        description: "python or go"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test (${{ inputs.service }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16.16
+        env:
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:test@localhost:5432/test
+    defaults:
+      run:
+        working-directory: ${{ inputs.path }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - if: inputs.language == 'python'
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: ${{ inputs.path }}/requirements*.txt
+      - if: inputs.language == 'python'
+        name: Lint and test (Python)
+        run: |
+          pip install -r requirements-dev.txt
+          ruff check .   # picks up the repo-root ruff.toml
+          pytest -q
+
+      - if: inputs.language == 'go'
+        uses: actions/setup-go@v6
+        with:
+          go-version-file: ${{ inputs.path }}/go.mod
+          cache-dependency-path: ${{ inputs.path }}/go.sum
+      - if: inputs.language == 'go'
+        name: Vet and test (Go)
+        run: |
+          test -z "$(gofmt -l .)" || { gofmt -l .; echo "run gofmt"; exit 1; }
+          go vet ./...
+          go test -race -count=1 ./...
+
+  image:
+    name: image (${{ inputs.service }})
+    needs: test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: docker/setup-buildx-action@v4
+      - name: Build
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ inputs.path }}
+          load: true
+          push: false
+          tags: northwind-${{ inputs.service }}:ci
+          cache-from: type=gha,scope=${{ inputs.service }}
+          cache-to: type=gha,mode=max,scope=${{ inputs.service }}
+      - name: Scan image (Trivy)
+        uses: aquasecurity/trivy-action@v0.35.0
+        with:
+          image-ref: northwind-${{ inputs.service }}:ci
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+      - name: Generate SBOM (Syft, SPDX)
+        uses: anchore/sbom-action@v0.24.3
+        with:
+          image: northwind-${{ inputs.service }}:ci
+          format: spdx-json
+          artifact-name: sbom-${{ inputs.service }}.spdx.json

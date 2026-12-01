@@ -1,0 +1,17 @@
+# Phase 0: every path goes to the monolith. Each rule is one "strangler dial".
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: storefront
+spec:
+  parentRefs:
+    - name: northwind
+  rules:
+    - matches: [{ path: { type: PathPrefix, value: /api/products } }]
+      backendRefs: [{ name: monolith, port: 8000 }]
+    - matches: [{ path: { type: PathPrefix, value: /api/stock } }]
+      backendRefs: [{ name: monolith, port: 8000 }]
+    - matches: [{ path: { type: PathPrefix, value: /api/orders } }]
+      backendRefs: [{ name: monolith, port: 8000 }]
+    - matches: [{ path: { type: PathPrefix, value: /api/payments } }]
+      backendRefs: [{ name: monolith, port: 8000 }]

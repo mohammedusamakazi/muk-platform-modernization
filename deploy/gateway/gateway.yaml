@@ -1,0 +1,19 @@
+# The strangler facade. Clients only ever talk to this Gateway; which backend
+# serves each path is decided in routes.yaml, one reviewable diff per phase.
+apiVersion: gateway.networking.k8s.io/v1
+kind: GatewayClass
+metadata:
+  name: northwind
+spec:
+  controllerName: gateway.envoyproxy.io/gatewayclass-controller
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: northwind
+spec:
+  gatewayClassName: northwind
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 80

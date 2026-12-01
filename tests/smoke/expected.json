@@ -1,0 +1,11 @@
+{
+  "phase": "phase-0-monolith",
+  "routing": {
+    "products": ["monolith"],
+    "stock": ["monolith"],
+    "orders": ["monolith"],
+    "payments": ["monolith"]
+  },
+  "entry_service": "monolith",
+  "trace_services": ["monolith", "legacypay"]
+}

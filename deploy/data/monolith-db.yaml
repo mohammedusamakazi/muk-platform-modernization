@@ -1,0 +1,17 @@
+# The monolith's single shared database. CloudNativePG writes the connection URI
+# to the `monolith-db-app` secret (key `uri`).
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: monolith-db
+spec:
+  instances: 1
+  storage:
+    size: 1Gi
+  bootstrap:
+    initdb:
+      database: monolith
+      owner: monolith
+  resources:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits: { memory: 512Mi }

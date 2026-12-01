@@ -4,7 +4,6 @@ from urllib.parse import parse_qs
 
 import httpx
 import pytest
-
 from app.acl.legacypay import LegacyPayGateway, legacy_amount, translate
 
 

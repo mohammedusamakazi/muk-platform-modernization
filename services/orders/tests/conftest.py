@@ -8,10 +8,9 @@ if not os.getenv("DATABASE_URL"):
         allow_module_level=True,
     )
 
-from fastapi.testclient import TestClient  # noqa: E402
-
 from app import catalog_client, db  # noqa: E402
 from app.main import app  # noqa: E402
+from fastapi.testclient import TestClient  # noqa: E402
 
 PRICES = {"NW-1001": 3400, "NW-1006": 2250, "NW-1011": 24900, "NW-1012": 5500}
 

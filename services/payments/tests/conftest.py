@@ -8,11 +8,10 @@ if not os.getenv("DATABASE_URL"):
         allow_module_level=True,
     )
 
-from fastapi.testclient import TestClient  # noqa: E402
-
 from app import db  # noqa: E402
 from app.acl import legacypay  # noqa: E402
 from app.main import app  # noqa: E402
+from fastapi.testclient import TestClient  # noqa: E402
 
 
 @pytest.fixture(scope="session")

@@ -5,7 +5,6 @@ from decimal import Decimal
 
 import httpx
 import pytest
-
 from app.catalog_acl import CatalogClient, CatalogUnavailable
 
 PRODUCT = {

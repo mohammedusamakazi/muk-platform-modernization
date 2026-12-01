@@ -5,8 +5,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .db import get_session
-from .money import CURRENCY, to_cents
 from .models import Payment
+from .money import CURRENCY, to_cents
 
 router = APIRouter(prefix="/api/payments", tags=["payments"])
 

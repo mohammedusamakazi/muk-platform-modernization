@@ -23,3 +23,6 @@ images:
   - name: northwind/orders
     newName: ghcr.io/mohammedusamakazi/northwind-orders
     newTag: dev
+  - name: northwind/payments
+    newName: ghcr.io/mohammedusamakazi/northwind-payments
+    newTag: dev

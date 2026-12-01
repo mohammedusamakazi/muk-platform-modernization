@@ -1,0 +1,27 @@
+name: ci / payments
+
+on:
+  pull_request:
+    paths:
+      - "services/payments/**"
+      - "contracts/**"
+      - ".github/workflows/_service-ci.yml"
+      - ".github/workflows/ci-payments.yml"
+  push:
+    branches: [main]
+    paths:
+      - "services/payments/**"
+      - "contracts/**"
+      - ".github/workflows/_service-ci.yml"
+      - ".github/workflows/ci-payments.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: ./.github/workflows/_service-ci.yml
+    with:
+      service: payments
+      path: services/payments
+      language: python

@@ -1,5 +1,5 @@
-# Phase 3: /api/orders moves to the orders service in one cut-over (after the
-# order-history backfill). Only /api/payments is still served by the monolith.
+# Phase 4: /api/payments moves to the payments service. No route reaches the
+# monolith any more.
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
@@ -15,4 +15,4 @@ spec:
     - matches: [{ path: { type: PathPrefix, value: /api/orders } }]
       backendRefs: [{ name: orders, port: 8000 }]
     - matches: [{ path: { type: PathPrefix, value: /api/payments } }]
-      backendRefs: [{ name: monolith, port: 8000 }]
+      backendRefs: [{ name: payments, port: 8000 }]

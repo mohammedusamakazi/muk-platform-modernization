@@ -1,0 +1,17 @@
+# Database per service: payments owns its own PostgreSQL cluster. CloudNativePG writes
+# the connection URI to the `payments-db-app` secret (key `uri`).
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: payments-db
+spec:
+  instances: 1
+  storage:
+    size: 1Gi
+  bootstrap:
+    initdb:
+      database: payments
+      owner: payments
+  resources:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits: { memory: 512Mi }

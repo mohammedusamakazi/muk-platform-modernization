@@ -1,0 +1,52 @@
+"""Northwind payments service (extracted from the monolith in phase 4)."""
+
+import logging
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+from opentelemetry.instrumentation.sqlalchemy import SQLAlchemyInstrumentor
+
+from . import api, config, db, saga
+from .messaging.consumer import EventConsumer
+from .messaging.events import INVENTORY_TOPIC, ORDERS_TOPIC
+from .messaging.outbox import OutboxRelay
+from .observability import instrument_app, setup_tracing
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+setup_tracing(config.SERVICE_NAME)
+
+# Same consumer group ids the monolith's payment module used: the payments
+# service inherits their committed offsets, so the hand-over neither replays
+# nor skips events.
+ORDERS_GROUP = "payments.orders-events"
+INVENTORY_GROUP = "payments.inventory-events"
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    engine = db.init_engine(config.database_url())
+    SQLAlchemyInstrumentor().instrument(engine=engine)
+    db.wait_for_database(engine)
+    db.Base.metadata.create_all(engine)
+
+    workers = []
+    if config.KAFKA_BOOTSTRAP_SERVERS:  # unset in unit tests
+        brokers = config.KAFKA_BOOTSTRAP_SERVERS
+        workers = [
+            OutboxRelay(brokers, config.SERVICE_NAME),
+            EventConsumer(brokers, ORDERS_GROUP, ORDERS_TOPIC,
+                          saga.ORDERS_HANDLERS, config.SERVICE_NAME),
+            EventConsumer(brokers, INVENTORY_GROUP, INVENTORY_TOPIC,
+                          saga.INVENTORY_HANDLERS, config.SERVICE_NAME),
+        ]
+        for worker in workers:
+            worker.start()
+    yield
+    for worker in workers:
+        worker.stop()
+    engine.dispose()
+
+
+app = FastAPI(title="Northwind payments", lifespan=lifespan)
+instrument_app(app, config.SERVICE_NAME)
+app.include_router(api.router)

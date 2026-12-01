@@ -1,8 +1,10 @@
-"""Northwind Goods: what is left of the legacy monolith.
+"""Northwind Goods: the legacy monolith, on its way out.
 
-Phase 3: catalog, inventory and orders have moved out. The monolith now only
-takes payments (through LegacyPay) and keeps its catalog endpoints as a
-rollback target. It is retired in phase 4.
+Phase 4a: payments has moved to the payments service, which took over the
+payment consumer groups. The monolith no longer consumes events; it only keeps
+its outbox relay running so any already-committed payment events are drained,
+and it remains the read-only source for the payments backfill. It is deleted
+in the next commit.
 """
 
 import logging
@@ -12,9 +14,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from opentelemetry.instrumentation.sqlalchemy import SQLAlchemyInstrumentor
 
-from . import catalog, catalog_acl, config, db, payment_saga, payments, seed
-from .messaging.consumer import EventConsumer
-from .messaging.events import INVENTORY_TOPIC, ORDERS_TOPIC
+from . import catalog, catalog_acl, config, db, payments, seed
 from .messaging.outbox import OutboxRelay
 from .observability import instrument_app, setup_tracing
 
@@ -31,21 +31,13 @@ async def lifespan(_: FastAPI):
     with db.SessionLocal() as session:
         seed.seed_if_empty(session)
 
-    workers = []
-    if config.KAFKA_BOOTSTRAP_SERVERS:  # unset in unit tests
-        brokers = config.KAFKA_BOOTSTRAP_SERVERS
-        workers = [
-            OutboxRelay(brokers, config.SERVICE_NAME),
-            EventConsumer(brokers, "payments.orders-events", ORDERS_TOPIC,
-                          payment_saga.ORDERS_HANDLERS, config.SERVICE_NAME),
-            EventConsumer(brokers, "payments.inventory-events", INVENTORY_TOPIC,
-                          payment_saga.INVENTORY_HANDLERS, config.SERVICE_NAME),
-        ]
-        for worker in workers:
-            worker.start()
+    relay = None
+    if config.KAFKA_BOOTSTRAP_SERVERS:  # drain the outbox; consume nothing
+        relay = OutboxRelay(config.KAFKA_BOOTSTRAP_SERVERS, config.SERVICE_NAME)
+        relay.start()
     yield
-    for worker in workers:
-        worker.stop()
+    if relay is not None:
+        relay.stop()
     engine.dispose()
 
 

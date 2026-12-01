@@ -5,4 +5,5 @@ resources:
   - catalog-db.yaml
   - inventory-db.yaml
   - orders-db.yaml
+  - payments-db.yaml
   - redpanda.yaml

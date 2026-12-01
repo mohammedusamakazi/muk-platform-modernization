@@ -1,5 +1,5 @@
 {
-  "phase": "phase-3-orders",
+  "phase": "phase-4-services (payments extracted)",
   "routing": {
     "products": [
       "catalog"
@@ -11,7 +11,7 @@
       "orders"
     ],
     "payments": [
-      "monolith"
+      "payments"
     ]
   },
   "entry_service": "orders",
@@ -19,7 +19,7 @@
     "orders",
     "catalog",
     "inventory",
-    "monolith",
+    "payments",
     "legacypay"
   ]
 }

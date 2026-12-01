@@ -11,3 +11,5 @@ resources:
   - inventory-backfill.yaml
   - orders.yaml
   - orders-backfill.yaml
+  - payments.yaml
+  - payments-backfill.yaml

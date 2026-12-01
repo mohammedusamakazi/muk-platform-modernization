@@ -1,8 +1,7 @@
 {
-  "phase": "phase-1-catalog (canary 50%)",
+  "phase": "phase-1-catalog",
   "routing": {
     "products": [
-      "monolith",
       "catalog"
     ],
     "stock": [

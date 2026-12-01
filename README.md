@@ -1,20 +1,21 @@
-# Northwind Goods · monolith to microservices · Phase 0 of 4
+# Northwind Goods · monolith to microservices · Phase 1 of 4
 
-> You are on tag **`phase-0-monolith`**. The full write-up (architecture, ADRs, diagrams) lives on the
+> You are on tag **`phase-1-catalog`**. The full write-up (architecture, ADRs, diagrams) lives on the
 > `main` branch README. Each phase tag deploys and passes the same end-to-end smoke tests.
 
 ## What this phase is
 
-The starting point: one FastAPI monolith owns catalog, inventory, orders and payments, on one shared
-PostgreSQL schema. Checkout is a single database transaction that locks stock rows and then calls the
-external LegacyPay gateway while still holding those locks.
+The **catalog** is the first area to leave the monolith. It is read-heavy, has no write path in the
+storefront and other areas only need prices from it, so it is the lowest-risk first move.
 
-An Envoy Gateway already sits in front of the monolith as the **strangler facade**. Every route still
-goes to the monolith ([`deploy/gateway/routes.yaml`](deploy/gateway/routes.yaml)), but from now on
-moving a route is a one-line change.
-
-OpenTelemetry tracing, Prometheus and Grafana are in place before anything moves, so every later phase
-can be compared with this baseline.
+- `services/catalog`: a Go service with its **own PostgreSQL cluster** and an integer-cents money model.
+- `catalog-backfill` Job: copies products out of the monolith's table, converting `NUMERIC` dollars
+  to cents. It is idempotent and read-only against the monolith.
+- `monolith/app/catalog_acl.py`: an **anti-corruption layer**. The monolith now asks the catalog
+  service for products and translates them back into its legacy decimal model. Its own `products` table
+  is frozen (kept only for rollback) and the foreign keys into it are gone.
+- The gateway moved `/api/products` in three commits: **10% → 50% → 100%**. Read-only traffic is safe to
+  split by weight. See `git log -p deploy/gateway/routes.yaml`.
 
 ## Run it
 
@@ -28,7 +29,7 @@ make down    # delete the cluster
 
 ## Next phase
 
-`git checkout phase-1-catalog`: the catalog is extracted into a Go service, and traffic shifts 10% → 50% → 100%.
+`git checkout phase-2-inventory`: inventory moves out and Redpanda events with a transactional outbox replace the shared transaction.
 
 ---
 

@@ -1,5 +1,5 @@
-# Phase 1: the catalog moves. Read-only traffic is safe to split by weight, so
-# /api/products shifts gradually: 10% -> 50% -> 100% (one commit each).
+# Phase 1 done: /api/products is served by the catalog service (it got there
+# 10% -> 50% -> 100%, one commit each). Everything else is still the monolith.
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
@@ -9,9 +9,7 @@ spec:
     - name: northwind
   rules:
     - matches: [{ path: { type: PathPrefix, value: /api/products } }]
-      backendRefs:
-        - { name: monolith, port: 8000, weight: 50 }
-        - { name: catalog, port: 8080, weight: 50 }
+      backendRefs: [{ name: catalog, port: 8080 }]
     - matches: [{ path: { type: PathPrefix, value: /api/stock } }]
       backendRefs: [{ name: monolith, port: 8000 }]
     - matches: [{ path: { type: PathPrefix, value: /api/orders } }]

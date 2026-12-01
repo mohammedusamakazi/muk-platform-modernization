@@ -1,0 +1,14 @@
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#FFFFFF", "primaryTextColor": "#121A2B", "primaryBorderColor": "#121A2B", "secondaryColor": "#E3F0EC", "tertiaryColor": "#F6F5F1", "lineColor": "#0E7C6B", "fontFamily": "Inter, Helvetica, Arial, sans-serif", "actorBkg": "#121A2B", "actorTextColor": "#F6F5F1", "actorBorder": "#121A2B", "noteBkgColor": "#E3F0EC", "noteBorderColor": "#0E7C6B"}}}%%
+flowchart LR
+    p0["<b>phase-0-monolith</b><br/>gateway in front<br/>100% → monolith"]
+    p1["<b>phase-1-catalog</b><br/>Go catalog + own DB<br/>backfill · ACL<br/>10% → 50% → 100%"]
+    p2["<b>phase-2-inventory</b><br/>Go inventory + own DB<br/>Redpanda · outbox<br/>saga over events"]
+    p3["<b>phase-3-orders</b><br/>Python orders + own DB<br/>history backfill<br/>monolith = payments"]
+    p4["<b>phase-4-services</b><br/>Python payments + ACL<br/>inherits consumer groups<br/>monolith retired"]
+
+    p0 --> p1 --> p2 --> p3 --> p4
+
+    classDef phase fill:#FFFFFF,stroke:#121A2B,color:#121A2B
+    classDef done fill:#0E7C6B,stroke:#0E7C6B,color:#F6F5F1
+    class p0,p1,p2,p3 phase
+    class p4 done

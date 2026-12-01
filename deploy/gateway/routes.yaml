@@ -1,5 +1,5 @@
-# Phase 4: /api/payments moves to the payments service. No route reaches the
-# monolith any more.
+# Phase 4 (final): every route is served by its own service and the monolith
+# is gone. Compare with `git show phase-0-monolith:deploy/gateway/routes.yaml`.
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:

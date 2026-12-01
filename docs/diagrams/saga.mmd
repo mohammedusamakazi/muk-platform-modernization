@@ -1,0 +1,24 @@
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#FFFFFF", "primaryTextColor": "#121A2B", "primaryBorderColor": "#121A2B", "secondaryColor": "#E3F0EC", "tertiaryColor": "#F6F5F1", "lineColor": "#0E7C6B", "fontFamily": "Inter, Helvetica, Arial, sans-serif", "actorBkg": "#121A2B", "actorTextColor": "#F6F5F1", "actorBorder": "#121A2B", "noteBkgColor": "#E3F0EC", "noteBorderColor": "#0E7C6B"}}}%%
+flowchart TB
+    placed(["OrderPlaced<br/><small>orders</small>"])
+    reserve{"inventory:<br/>reserve every line?"}
+    rejected(["StockRejected"])
+    reserved(["StockReserved"])
+    charge{"payments:<br/>LegacyPay approves?"}
+    captured(["PaymentCaptured"])
+    declined(["PaymentDeclined<br/><small>insufficient_funds · do_not_honor · provider_error</small>"])
+    confirmed(["OrderConfirmed<br/><small>reserved → sold</small>"])
+    cancelled(["OrderCancelled<br/><small>inventory releases stock</small>"])
+
+    placed --> reserve
+    reserve -- yes --> reserved --> charge
+    reserve -- no --> rejected --> cancelled
+    charge -- yes --> captured --> confirmed
+    charge -- no --> declined --> cancelled
+
+    classDef event fill:#FFFFFF,stroke:#121A2B,color:#121A2B
+    classDef good fill:#0E7C6B,stroke:#0E7C6B,color:#F6F5F1
+    classDef comp fill:#121A2B,stroke:#121A2B,color:#F6F5F1
+    class placed,reserved,rejected,captured,declined event
+    class confirmed good
+    class cancelled comp

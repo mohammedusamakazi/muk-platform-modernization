@@ -1,0 +1,31 @@
+# Optional EKS target (see docs/aws.md). Same apps, gateway and monitoring as kind,
+# but no in-cluster databases or Redpanda: RDS and MSK come from infra/aws.
+# `scripts/aws-bootstrap.sh` creates the per-service database secrets and writes msk.local.env.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: northwind
+resources:
+  - ../../apps
+  - ../../gateway
+  - ../../monitoring
+configMapGenerator:
+  - name: northwind-config
+    behavior: merge
+    envs:
+      - msk.local.env
+images:
+  - name: northwind/legacypay
+    newName: ghcr.io/mohammedusamakazi/northwind-legacypay
+    newTag: phase-4-services
+  - name: northwind/catalog
+    newName: ghcr.io/mohammedusamakazi/northwind-catalog
+    newTag: phase-4-services
+  - name: northwind/inventory
+    newName: ghcr.io/mohammedusamakazi/northwind-inventory
+    newTag: phase-4-services
+  - name: northwind/orders
+    newName: ghcr.io/mohammedusamakazi/northwind-orders
+    newTag: phase-4-services
+  - name: northwind/payments
+    newName: ghcr.io/mohammedusamakazi/northwind-payments
+    newTag: phase-4-services

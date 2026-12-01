@@ -1,0 +1,17 @@
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#FFFFFF", "primaryTextColor": "#121A2B", "primaryBorderColor": "#121A2B", "secondaryColor": "#E3F0EC", "tertiaryColor": "#F6F5F1", "lineColor": "#0E7C6B", "fontFamily": "Inter, Helvetica, Arial, sans-serif", "actorBkg": "#121A2B", "actorTextColor": "#F6F5F1", "actorBorder": "#121A2B", "noteBkgColor": "#E3F0EC", "noteBorderColor": "#0E7C6B"}}}%%
+sequenceDiagram
+    autonumber
+    participant C as Client
+    participant G as Envoy Gateway
+    participant M as Monolith
+    participant DB as Shared PostgreSQL
+    participant LP as LegacyPay
+
+    C->>G: POST /api/orders
+    G->>M: route /api/orders
+    M->>DB: BEGIN · read products · lock stock rows
+    M->>LP: charge (≈150 ms, rows still locked)
+    LP-->>M: RESULT "00" / "51"
+    M->>DB: write payment + order · COMMIT
+    M-->>C: 202 {status: CONFIRMED | CANCELLED}
+    Note over M,DB: One transaction across four domains:<br/>a slow gateway blocks every checkout on the same SKUs.

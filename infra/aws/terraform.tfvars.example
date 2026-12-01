@@ -1,0 +1,3 @@
+region              = "ap-south-1"
+name                = "northwind"
+node_instance_types = ["t3.large"]

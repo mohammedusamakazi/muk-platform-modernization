@@ -1,0 +1,22 @@
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#FFFFFF", "primaryTextColor": "#121A2B", "primaryBorderColor": "#121A2B", "secondaryColor": "#E3F0EC", "tertiaryColor": "#F6F5F1", "lineColor": "#0E7C6B", "fontFamily": "Inter, Helvetica, Arial, sans-serif", "actorBkg": "#121A2B", "actorTextColor": "#F6F5F1", "actorBorder": "#121A2B", "noteBkgColor": "#E3F0EC", "noteBorderColor": "#0E7C6B"}}}%%
+flowchart LR
+    subgraph kind["kind (laptop or GitHub runner)"]
+        direction TB
+        gw1["Envoy Gateway"] --> apps1["catalog · inventory · orders · payments · LegacyPay"]
+        apps1 --> cnpg["CloudNativePG<br/>one cluster per service"]
+        apps1 --> rp["Redpanda"]
+        apps1 --> obs1["OTel Collector → Jaeger<br/>Prometheus → Grafana"]
+    end
+    subgraph aws["AWS (optional, infra/aws)"]
+        direction TB
+        gw2["Envoy Gateway<br/>(NLB/CLB)"] --> apps2["same images from GHCR"]
+        apps2 --> rds["RDS PostgreSQL<br/>one database per service"]
+        apps2 --> msk["Amazon MSK"]
+        apps2 --> obs2["same observability stack"]
+    end
+    overlays["deploy/overlays/kind · deploy/overlays/aws<br/>(same apps, different data layer)"]
+    overlays -.-> kind
+    overlays -.-> aws
+
+    classDef box fill:#FFFFFF,stroke:#121A2B,color:#121A2B
+    class gw1,apps1,cnpg,rp,obs1,gw2,apps2,rds,msk,obs2 box

@@ -1,0 +1,26 @@
+# Re-deploys every phase tag on its own throwaway kind cluster, proving that
+# `git checkout phase-N` still works end to end.
+name: phase matrix
+
+on:
+  schedule:
+    - cron: "0 3 * * 1" # Mondays 03:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  phase:
+    strategy:
+      fail-fast: false
+      matrix:
+        ref:
+          - phase-0-monolith
+          - phase-1-catalog
+          - phase-2-inventory
+          - phase-3-orders
+          - phase-4-services
+    uses: ./.github/workflows/e2e-kind.yml
+    with:
+      ref: ${{ matrix.ref }}

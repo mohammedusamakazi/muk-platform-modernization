@@ -1,6 +1,7 @@
 // Command inventory is the Northwind inventory service.
 //
 //	inventory serve     # HTTP API on :8080 + outbox relay + orders.events consumer (default)
+//	inventory seed      # load the snapshot into an empty database (fresh environments)
 //	inventory backfill  # one-time copy of stock levels from the monolith database
 package main
 
@@ -24,6 +25,7 @@ import (
 	"github.com/mohammedusamakazi/northwind-platform-modernization/services/inventory/internal/messaging"
 	"github.com/mohammedusamakazi/northwind-platform-modernization/services/inventory/internal/platform"
 	"github.com/mohammedusamakazi/northwind-platform-modernization/services/inventory/internal/saga"
+	"github.com/mohammedusamakazi/northwind-platform-modernization/services/inventory/internal/seed"
 	"github.com/mohammedusamakazi/northwind-platform-modernization/services/inventory/internal/store"
 )
 
@@ -57,6 +59,12 @@ func run(ctx context.Context, command string) error {
 	switch command {
 	case "serve":
 		return serve(ctx, st)
+	case "seed":
+		n, err := seed.Run(ctx, st)
+		if err == nil {
+			slog.Info("seed complete", "skus", n)
+		}
+		return err
 	case "backfill":
 		n, err := backfill.Run(ctx, mustEnv("SOURCE_DATABASE_URL"), st)
 		if err == nil {
@@ -64,7 +72,7 @@ func run(ctx context.Context, command string) error {
 		}
 		return err
 	default:
-		return fmt.Errorf("unknown command %q (want serve or backfill)", command)
+		return fmt.Errorf("unknown command %q (want serve, seed or backfill)", command)
 	}
 }
 

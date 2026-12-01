@@ -1,0 +1,29 @@
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#FFFFFF", "primaryTextColor": "#121A2B", "primaryBorderColor": "#121A2B", "secondaryColor": "#E3F0EC", "tertiaryColor": "#F6F5F1", "lineColor": "#0E7C6B", "fontFamily": "Inter, Helvetica, Arial, sans-serif", "actorBkg": "#121A2B", "actorTextColor": "#F6F5F1", "actorBorder": "#121A2B", "noteBkgColor": "#E3F0EC", "noteBorderColor": "#0E7C6B"}}}%%
+sequenceDiagram
+    autonumber
+    participant C as Client
+    participant G as Envoy Gateway
+    participant O as orders
+    participant CAT as catalog
+    participant K as Redpanda
+    participant I as inventory
+    participant P as payments
+    participant LP as LegacyPay
+
+    C->>G: POST /api/orders
+    G->>O: route /api/orders
+    O->>CAT: GET /api/products/{sku} (prices)
+    O->>O: order PENDING + OrderPlaced in outbox (one tx)
+    O-->>C: 202 {status: PENDING}
+    O--)K: relay publishes OrderPlaced
+    K--)I: OrderPlaced
+    I->>I: reserve all lines + StockReserved in outbox
+    K--)P: OrderPlaced (remember amount), then StockReserved
+    P->>LP: charge via anti-corruption layer
+    P--)K: PaymentCaptured
+    K--)O: PaymentCaptured → order CONFIRMED + OrderConfirmed
+    K--)I: OrderConfirmed → reserved units become sold
+    C->>G: GET /api/orders/{id}
+    G->>O: route
+    O-->>C: {status: CONFIRMED}
+    Note over O,LP: One trace: traceparent travels in outbox rows and Kafka headers.

@@ -1,0 +1,86 @@
+[
+  {
+    "sku": "NW-1001",
+    "name": "Walnut Desk Organizer",
+    "description": "Walnut tray with three compartments.",
+    "price_cents": 3400,
+    "currency": "USD"
+  },
+  {
+    "sku": "NW-1002",
+    "name": "Ceramic Pour-Over Set",
+    "description": "Dripper, carafe and two cups.",
+    "price_cents": 4850,
+    "currency": "USD"
+  },
+  {
+    "sku": "NW-1003",
+    "name": "Linen Throw Blanket",
+    "description": "Stonewashed linen, 130 x 170 cm.",
+    "price_cents": 7900,
+    "currency": "USD"
+  },
+  {
+    "sku": "NW-1004",
+    "name": "Cast Iron Skillet",
+    "description": "Pre-seasoned 10 inch skillet.",
+    "price_cents": 4200,
+    "currency": "USD"
+  },
+  {
+    "sku": "NW-1005",
+    "name": "Merino Wool Socks",
+    "description": "Three pairs, cushioned sole.",
+    "price_cents": 2700,
+    "currency": "USD"
+  },
+  {
+    "sku": "NW-1006",
+    "name": "Bamboo Cutting Board",
+    "description": "End-grain board with juice groove.",
+    "price_cents": 2250,
+    "currency": "USD"
+  },
+  {
+    "sku": "NW-1007",
+    "name": "Glass Storage Jars",
+    "description": "Set of four with bamboo lids.",
+    "price_cents": 3100,
+    "currency": "USD"
+  },
+  {
+    "sku": "NW-1008",
+    "name": "Canvas Weekender Bag",
+    "description": "Waxed canvas with leather handles.",
+    "price_cents": 12900,
+    "currency": "USD"
+  },
+  {
+    "sku": "NW-1009",
+    "name": "Brass Desk Lamp",
+    "description": "Adjustable arm, warm LED.",
+    "price_cents": 8900,
+    "currency": "USD"
+  },
+  {
+    "sku": "NW-1010",
+    "name": "Stoneware Dinner Plates",
+    "description": "Set of four, matte glaze.",
+    "price_cents": 6400,
+    "currency": "USD"
+  },
+  {
+    "sku": "NW-1011",
+    "name": "Espresso Grinder",
+    "description": "Conical burr, 40 grind settings.",
+    "price_cents": 24900,
+    "currency": "USD"
+  },
+  {
+    "sku": "NW-1012",
+    "name": "Archive Edition Lantern",
+    "description": "Discontinued. Kept for order history.",
+    "price_cents": 5500,
+    "currency": "USD"
+  }
+]

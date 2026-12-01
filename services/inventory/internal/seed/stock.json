@@ -1,0 +1,50 @@
+[
+  {
+    "sku": "NW-1001",
+    "available": 100
+  },
+  {
+    "sku": "NW-1002",
+    "available": 100
+  },
+  {
+    "sku": "NW-1003",
+    "available": 100
+  },
+  {
+    "sku": "NW-1004",
+    "available": 100
+  },
+  {
+    "sku": "NW-1005",
+    "available": 100
+  },
+  {
+    "sku": "NW-1006",
+    "available": 100
+  },
+  {
+    "sku": "NW-1007",
+    "available": 100
+  },
+  {
+    "sku": "NW-1008",
+    "available": 100
+  },
+  {
+    "sku": "NW-1009",
+    "available": 100
+  },
+  {
+    "sku": "NW-1010",
+    "available": 100
+  },
+  {
+    "sku": "NW-1011",
+    "available": 25
+  },
+  {
+    "sku": "NW-1012",
+    "available": 0
+  }
+]

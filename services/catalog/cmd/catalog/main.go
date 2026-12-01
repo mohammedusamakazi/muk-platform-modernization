@@ -1,6 +1,7 @@
 // Command catalog is the Northwind catalog service.
 //
 //	catalog serve     # HTTP API on :8080 (default)
+//	catalog seed      # load the snapshot into an empty database (fresh environments)
 //	catalog backfill  # one-time copy of products from the monolith database
 package main
 
@@ -18,6 +19,7 @@ import (
 	"github.com/mohammedusamakazi/northwind-platform-modernization/services/catalog/internal/api"
 	"github.com/mohammedusamakazi/northwind-platform-modernization/services/catalog/internal/backfill"
 	"github.com/mohammedusamakazi/northwind-platform-modernization/services/catalog/internal/platform"
+	"github.com/mohammedusamakazi/northwind-platform-modernization/services/catalog/internal/seed"
 	"github.com/mohammedusamakazi/northwind-platform-modernization/services/catalog/internal/store"
 )
 
@@ -51,6 +53,12 @@ func run(ctx context.Context, command string) error {
 	switch command {
 	case "serve":
 		return serve(ctx, st)
+	case "seed":
+		n, err := seed.Run(ctx, st)
+		if err == nil {
+			slog.Info("seed complete", "products", n)
+		}
+		return err
 	case "backfill":
 		n, err := backfill.Run(ctx, mustEnv("SOURCE_DATABASE_URL"), st)
 		if err == nil {
@@ -58,7 +66,7 @@ func run(ctx context.Context, command string) error {
 		}
 		return err
 	default:
-		return fmt.Errorf("unknown command %q (want serve or backfill)", command)
+		return fmt.Errorf("unknown command %q (want serve, seed or backfill)", command)
 	}
 }
 

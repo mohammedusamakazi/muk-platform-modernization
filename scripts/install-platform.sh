@@ -8,12 +8,14 @@ helm upgrade --install eg oci://docker.io/envoyproxy/gateway-helm \
   --namespace envoy-gateway-system --create-namespace \
   --wait --timeout 5m
 
-log "CloudNativePG chart $CNPG_CHART_VERSION"
-helm repo add cnpg https://cloudnative-pg.github.io/charts --force-update >/dev/null
-helm upgrade --install cnpg cnpg/cloudnative-pg \
-  --version "$CNPG_CHART_VERSION" \
-  --namespace cnpg-system --create-namespace \
-  --wait --timeout 5m
+if [[ "${SKIP_CNPG:-0}" != "1" ]]; then # on AWS, RDS replaces the in-cluster operator
+  log "CloudNativePG chart $CNPG_CHART_VERSION"
+  helm repo add cnpg https://cloudnative-pg.github.io/charts --force-update >/dev/null
+  helm upgrade --install cnpg cnpg/cloudnative-pg \
+    --version "$CNPG_CHART_VERSION" \
+    --namespace cnpg-system --create-namespace \
+    --wait --timeout 5m
+fi
 
 log "kube-prometheus-stack chart $KPS_CHART_VERSION"
 helm repo add prometheus-community https://prometheus-community.github.io/helm-charts --force-update >/dev/null

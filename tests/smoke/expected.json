@@ -1,5 +1,5 @@
 {
-  "phase": "phase-4-services (payments extracted)",
+  "phase": "phase-4-services",
   "routing": {
     "products": [
       "catalog"

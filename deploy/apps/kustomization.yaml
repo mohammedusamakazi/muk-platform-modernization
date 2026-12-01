@@ -2,14 +2,20 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - namespace.yaml
-  - config.yaml
   - legacypay.yaml
-  - monolith.yaml
   - catalog.yaml
-  - catalog-backfill.yaml
+  - catalog-seed.yaml
   - inventory.yaml
-  - inventory-backfill.yaml
+  - inventory-seed.yaml
   - orders.yaml
-  - orders-backfill.yaml
   - payments.yaml
-  - payments-backfill.yaml
+configMapGenerator:
+  # Shared settings, read by every service through envFrom. Overlays merge their own values.
+  - name: northwind-config
+    options:
+      disableNameSuffixHash: true
+    literals:
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector.observability.svc.cluster.local:4317
+      - LEGACYPAY_URL=http://legacypay:8000
+      - CATALOG_URL=http://catalog:8080
+      - KAFKA_BOOTSTRAP_SERVERS=redpanda:9092

@@ -8,9 +8,6 @@ resources:
   - ../../gateway
   - ../../monitoring
 images:
-  - name: northwind/monolith
-    newName: ghcr.io/mohammedusamakazi/northwind-monolith
-    newTag: dev
   - name: northwind/legacypay
     newName: ghcr.io/mohammedusamakazi/northwind-legacypay
     newTag: dev

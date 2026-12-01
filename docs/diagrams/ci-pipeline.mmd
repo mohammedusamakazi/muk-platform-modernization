@@ -1,0 +1,23 @@
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#FFFFFF", "primaryTextColor": "#121A2B", "primaryBorderColor": "#121A2B", "secondaryColor": "#E3F0EC", "tertiaryColor": "#F6F5F1", "lineColor": "#0E7C6B", "fontFamily": "Inter, Helvetica, Arial, sans-serif", "actorBkg": "#121A2B", "actorTextColor": "#F6F5F1", "actorBorder": "#121A2B", "noteBkgColor": "#E3F0EC", "noteBorderColor": "#0E7C6B"}}}%%
+flowchart LR
+    pr(["pull request"])
+    subgraph svc["ci / &lt;service&gt;  (path filters)"]
+        direction TB
+        lint["lint · unit tests<br/>contract tests (JSON Schema)"] --> build["build image"] --> scan["Trivy scan<br/>HIGH/CRITICAL fail"] --> sbom["Syft SBOM<br/>(SPDX artifact)"]
+    end
+    subgraph e2e["e2e (kind)"]
+        direction TB
+        cluster["kind cluster on runner"] --> platform["gateway · CNPG · Prometheus/Grafana · Jaeger"] --> deploy["build + load images · apply overlay"] --> smoke["smoke tests through gateway<br/>routing · saga · trace"] --> load["k6 thresholds"] --> down["delete cluster"]
+    end
+    tf["terraform<br/>fmt · validate · tflint · checkov"]
+    matrix["phase matrix (weekly)<br/>e2e for every phase tag"]
+
+    pr --> svc
+    pr --> e2e
+    pr --> tf
+    matrix -.-> e2e
+
+    classDef box fill:#FFFFFF,stroke:#121A2B,color:#121A2B
+    classDef start fill:#0E7C6B,stroke:#0E7C6B,color:#F6F5F1
+    class lint,build,scan,sbom,cluster,platform,deploy,smoke,load,down,tf,matrix box
+    class pr start

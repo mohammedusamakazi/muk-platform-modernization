@@ -1,5 +1,7 @@
 # Optional: deploy to AWS
 
+![Optional AWS deployment](diagrams/aws.svg)
+
 CI never applies this. It costs real money (EKS control plane, NAT gateway, RDS, MSK: very roughly
 **$0.60–0.80 per hour** in `ap-south-1`). **Destroy it when you are done.**
 

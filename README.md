@@ -16,6 +16,20 @@ end-to-end tests in CI.
 git checkout phase-0-monolith   # ...through to phase-4-services, and watch the architecture change
 ```
 
+**New to these ideas?** Start with [the concepts in plain English](docs/concepts.md): six short
+explanations with analogies and diagrams.
+
+## In 60 seconds
+
+1. **The starting point:** one big program (a *monolith*) runs the whole store on one database.
+   It works, but every change is risky and nothing can scale or ship on its own.
+2. **The approach:** put a *gateway* in front, then move one feature at a time into its own service
+   with its own database. Users never notice; the public API never changes.
+3. **The hard part:** checkout spans several services, so it becomes a chain of *events* with "undo"
+   steps (a *saga*), and every event is saved reliably first (an *outbox*).
+4. **The proof:** every step is a git tag, and GitHub Actions deploys each one to a fresh Kubernetes
+   cluster and tests it end to end: orders, stock, payments, routing and tracing.
+
 ---
 
 ## Why this exists
@@ -48,6 +62,21 @@ facade in front, move one capability out, shift its traffic, repeat, then delete
 Platform: Envoy Gateway (Gateway API) · CloudNativePG (a cluster per service) · Redpanda (Kafka API) ·
 OpenTelemetry Collector → Jaeger · Prometheus → Grafana. On AWS: EKS · RDS · MSK (optional, Terraform in
 [`infra/aws`](infra/aws)).
+
+## Tech stack, and why
+
+| Layer | Chosen | Why this | Why not the usual alternative |
+|---|---|---|---|
+| Facade | **Envoy Gateway** (Gateway API) | traffic weights are standard YAML: `90/10 → 50/50 → 100` | Ingress-NGINX needs vendor annotations; a service mesh is too much for edge routing |
+| Services | **Go** (catalog, inventory) · **Python/FastAPI** (orders, payments) | Go for hot reads and concurrency; Python for readable workflows in the monolith's own language | one language for everything hides the point of independent services |
+| Data | **PostgreSQL**, one per service, via **CloudNativePG** | real transactions for the outbox; the operator creates the credentials | a shared database keeps the coupling we are removing |
+| Events | **Redpanda** (Kafka API) → **Amazon MSK** on AWS | per-order ordering and replay; the same client code on both | RabbitMQ lacks replay and keyed ordering; SNS/SQS cannot run in kind |
+| Consistency | **Outbox + idempotent consumers + saga** | no lost or duplicate side effects without distributed transactions | two-phase commit blocks and is unsupported here; Debezium is the production upgrade |
+| Observability | **OpenTelemetry → Jaeger**, **Prometheus → Grafana** | vendor-neutral; one trace across HTTP and Kafka | X-Ray or Datadog lock you in, and all of them accept OTLP later anyway |
+| Delivery | **Kustomize**, **kind** in **GitHub Actions**, **Terraform** for AWS | the same manifests on a laptop, in CI and on EKS | Docker Compose cannot show Gateway API or operators |
+
+The full comparison, layer by layer, is in **[docs/tech-stack.md](docs/tech-stack.md)**. Real-world use
+cases, the AWS mapping and *when not to do this* are in **[docs/use-cases.md](docs/use-cases.md)**.
 
 <details>
 <summary><b>Checkout, before and after</b> (sequence diagrams)</summary>
@@ -112,6 +141,13 @@ flowchart LR
 | `phase-2-inventory` | Inventory → Go; checkout becomes an event-driven saga (outbox, idempotent consumers) | [phase 2](docs/phases/phase-2.md) |
 | `phase-3-orders` | Orders → Python service; the monolith shrinks to payments | [phase 3](docs/phases/phase-3.md) |
 | `phase-4-services` | Payments → Python with a LegacyPay ACL; consumer-group hand-over; monolith deleted | [phase 4](docs/phases/phase-4.md) |
+
+## On AWS (optional)
+
+![Optional AWS deployment: EKS, RDS, MSK](docs/diagrams/aws.svg)
+
+Same images and manifests; only the data layer changes (RDS instead of CloudNativePG, MSK instead of
+Redpanda). CI validates the Terraform but never applies it. Steps and costs are in [docs/aws.md](docs/aws.md).
 
 ## Quick start
 
@@ -200,7 +236,7 @@ The short version (the full list is in [docs/production.md](docs/production.md))
 │   └── platform/        Helm values, Jaeger, OTel Collector
 ├── infra/aws/           Terraform: VPC, EKS, RDS, MSK (optional, validated in CI)
 ├── tests/smoke/ load/   phase-aware end-to-end tests, k6
-├── docs/                ADRs, phases, runbook, production notes, diagrams
+├── docs/                concepts, tech stack, use cases, ADRs, phases, runbook, production, AWS, diagrams
 └── scripts/ Makefile    one command per step
 ```
 

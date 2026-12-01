@@ -1,6 +1,7 @@
 name: ci / orders
 
 on:
+  workflow_dispatch:
   pull_request:
     paths:
       - "services/orders/**"

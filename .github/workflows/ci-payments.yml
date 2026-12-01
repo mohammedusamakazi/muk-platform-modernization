@@ -1,6 +1,7 @@
 name: ci / payments
 
 on:
+  workflow_dispatch:
   pull_request:
     paths:
       - "services/payments/**"

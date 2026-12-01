@@ -4,12 +4,12 @@ and feed events straight into the consumer's handler."""
 
 import uuid
 
-from sqlalchemy import select
-
 from app import db, order_saga
 from app.messaging.consumer import handle_event
 from app.messaging.events import envelope
 from app.messaging.outbox import OutboxMessage
+from sqlalchemy import select
+
 from tests.contracts import assert_matches_contract, example
 
 

@@ -1,6 +1,7 @@
 name: ci / monolith
 
 on:
+  workflow_dispatch:
   pull_request:
     paths:
       - "monolith/**"

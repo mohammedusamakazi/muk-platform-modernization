@@ -25,5 +25,9 @@ for job in $(kubectl -n "$NS" get jobs -o name); do
 done
 
 log "wait for the gateway"
-kubectl -n "$NS" wait --for=condition=Programmed gateway/northwind --timeout=5m
+# kind has no cloud load balancer, so the Gateway never gets an external address
+# (Programmed stays False). Accepted + a ready Envoy proxy is what the tests need.
+kubectl -n "$NS" wait --for=condition=Accepted gateway/northwind --timeout=5m
+kubectl -n envoy-gateway-system wait --for=condition=Available deployment \
+  -l "gateway.envoyproxy.io/owning-gateway-name=northwind" --timeout=5m
 kubectl -n "$NS" get pods

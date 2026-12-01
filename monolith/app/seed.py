@@ -30,7 +30,7 @@ CATALOG: list[tuple[str, str, str, str, int]] = [
 def seed_if_empty(session: Session) -> None:
     if session.scalar(select(func.count()).select_from(Product)):
         return
-    for sku, name, description, price, quantity in CATALOG:
+    for sku, name, description, price, _quantity in CATALOG:
         session.add(Product(sku=sku, name=name, description=description, price=Decimal(price)))
     session.flush()
     for sku, *_rest, quantity in CATALOG:

@@ -7,6 +7,7 @@ RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/catalog ./cmd/cata
 
 FROM gcr.io/distroless/static-debian12:nonroot
 COPY --from=build /out/catalog /catalog
-USER nonroot:nonroot
+# distroless "nonroot" user, as a numeric UID so Kubernetes can enforce runAsNonRoot
+USER 65532:65532
 EXPOSE 8080
 ENTRYPOINT ["/catalog"]

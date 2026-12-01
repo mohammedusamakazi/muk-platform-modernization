@@ -20,3 +20,6 @@ images:
   - name: northwind/inventory
     newName: ghcr.io/mohammedusamakazi/northwind-inventory
     newTag: dev
+  - name: northwind/orders
+    newName: ghcr.io/mohammedusamakazi/northwind-orders
+    newTag: dev

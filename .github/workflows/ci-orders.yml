@@ -1,0 +1,27 @@
+name: ci / orders
+
+on:
+  pull_request:
+    paths:
+      - "services/orders/**"
+      - "contracts/**"
+      - ".github/workflows/_service-ci.yml"
+      - ".github/workflows/ci-orders.yml"
+  push:
+    branches: [main]
+    paths:
+      - "services/orders/**"
+      - "contracts/**"
+      - ".github/workflows/_service-ci.yml"
+      - ".github/workflows/ci-orders.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: ./.github/workflows/_service-ci.yml
+    with:
+      service: orders
+      path: services/orders
+      language: python

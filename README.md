@@ -1,32 +1,23 @@
-# Northwind Goods · monolith to microservices · Phase 2 of 4
+# Northwind Goods · monolith to microservices · Phase 3 of 4
 
-> You are on tag **`phase-2-inventory`**. The full write-up (architecture, ADRs, diagrams) lives on the
+> You are on tag **`phase-3-orders`**. The full write-up (architecture, ADRs, diagrams) lives on the
 > `main` branch README. Each phase tag deploys and passes the same end-to-end smoke tests.
 
 ## What this phase is
 
-**Inventory** leaves the monolith. Stock is written during checkout, so the old single database
-transaction (lock stock, charge the card, commit) cannot cross a service boundary. Checkout becomes a
-**choreographed saga** over events:
+**Orders** leaves the monolith. Order handling moves to `services/orders`, a Python service with its
+own database and integer-cents money. The orders service runs the saga from now on.
 
-```
-monolith:  POST /api/orders -> order PENDING + OrderPlaced (outbox, same transaction) -> 202
-inventory: OrderPlaced      -> reserve every line or none -> StockReserved | StockRejected
-monolith:  StockReserved    -> charge LegacyPay -> OrderConfirmed | OrderCancelled(payment_declined)
-inventory: OrderCancelled   -> release the reservation (compensation)
-```
-
-- `services/inventory`: a Go service with its own PostgreSQL cluster, a backfill job and the reservation logic
-  (`internal/saga`).
-- **Redpanda** (Kafka API) carries the events. Messages are keyed by `order_id`, so the events for one order
-  stay in order.
-- **Transactional outbox** on both sides: a state change and its event commit together, and a relay
-  publishes them. Consumers record `event_id`s, so redelivered events are processed once.
-- `contracts/events`: JSON Schemas for every event. Producers validate what they emit and consumers parse the
-  canonical examples, in CI.
-- The gateway cuts `/api/stock` over to inventory in **one step**. Unlike catalog reads, stock has one writer,
-  so it cannot be split by weight.
-- The public API does not change. `POST /api/orders` already returned `202` plus a status that clients poll.
+- `orders-backfill` Job: copies order history out of the monolith (dollars → cents), so orders placed
+  before the cut-over can still be read. Idempotent and read-only against the monolith.
+- The monolith now only takes **payments**. It consumes `OrderPlaced` (to learn the amount) and
+  `StockReserved` (to charge), and publishes `PaymentCaptured` / `PaymentDeclined`.
+- `monolith/app/payment_events.py` is an **anti-corruption layer**: LegacyPay's `"51"` becomes
+  `decline_reason: insufficient_funds` before anything is published. No provider code leaves the monolith.
+- `StockReserved` can arrive before `OrderPlaced` (different topics), so the payment handler raises
+  `RetryLater` and the consumer retries with backoff.
+- The gateway cuts `/api/orders` over in **one step**: one owner per order. A header-based canary would
+  need both sides to share order ownership (see the ADRs on `main`).
 
 ## Run it
 
@@ -40,7 +31,7 @@ make down    # delete the cluster
 
 ## Next phase
 
-`git checkout phase-3-orders`: orders becomes its own service and the monolith shrinks to payments only.
+`git checkout phase-4-services`: payments is extracted and the monolith is retired.
 
 ---
 

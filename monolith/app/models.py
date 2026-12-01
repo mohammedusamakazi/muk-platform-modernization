@@ -9,6 +9,9 @@ frozen: the monolith no longer reads it (it calls the catalog through
 backfill source and as a rollback path, and is dropped with the monolith in phase 4.
 
 Phase 2: the same happens to ``stock``, now owned by the inventory service.
+
+Phase 3: and to ``orders`` / ``order_lines``, now owned by the orders service.
+What is left alive is ``payments``.
 """
 
 from datetime import UTC, datetime
@@ -45,6 +48,8 @@ class Stock(Base):
 
 
 class Order(Base):
+    """FROZEN since phase 3: backfill source only. Owned by the orders service."""
+
     __tablename__ = "orders"
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True)
@@ -75,10 +80,11 @@ class Payment(Base):
     __tablename__ = "payments"
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True)
-    order_id: Mapped[str] = mapped_column(ForeignKey("orders.id"), unique=True)
+    order_id: Mapped[str] = mapped_column(String(36), unique=True)  # orders live elsewhere now
     amount: Mapped[Decimal] = mapped_column(Numeric(10, 2))
-    status: Mapped[str] = mapped_column(String(20))
-    # LegacyPay's response codes leak straight into the schema: there is no translation layer.
-    legacy_result_code: Mapped[str] = mapped_column(String(4))
+    status: Mapped[str] = mapped_column(String(20))  # PENDING | CAPTURED | DECLINED | VOIDED
+    # LegacyPay's raw codes are still stored here, but never leave the monolith:
+    # payment_events (the ACL) translates them before anything is published.
+    legacy_result_code: Mapped[str | None] = mapped_column(String(4), nullable=True)
     legacy_txn_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)

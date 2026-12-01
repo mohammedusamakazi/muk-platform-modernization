@@ -4,4 +4,5 @@ resources:
   - monolith-db.yaml
   - catalog-db.yaml
   - inventory-db.yaml
+  - orders-db.yaml
   - redpanda.yaml

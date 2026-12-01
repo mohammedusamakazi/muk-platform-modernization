@@ -1,5 +1,5 @@
-# Phase 2: /api/stock moves to the inventory service in one cut-over. Stock is
-# written by the saga, so it cannot be split by weight between two owners.
+# Phase 3: /api/orders moves to the orders service in one cut-over (after the
+# order-history backfill). Only /api/payments is still served by the monolith.
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
@@ -13,6 +13,6 @@ spec:
     - matches: [{ path: { type: PathPrefix, value: /api/stock } }]
       backendRefs: [{ name: inventory, port: 8080 }]
     - matches: [{ path: { type: PathPrefix, value: /api/orders } }]
-      backendRefs: [{ name: monolith, port: 8000 }]
+      backendRefs: [{ name: orders, port: 8000 }]
     - matches: [{ path: { type: PathPrefix, value: /api/payments } }]
       backendRefs: [{ name: monolith, port: 8000 }]

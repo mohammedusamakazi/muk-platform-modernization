@@ -1,0 +1,10 @@
+[project]
+name = "northwind-orders"
+version = "0.1.0"
+description = "Northwind orders service"
+requires-python = ">=3.12"
+authors = [{ name = "Mohammed Usama Kazi" }]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

@@ -1,104 +1,105 @@
-"""Phase 2 behaviour: the monolith owns orders and payments and talks to the
-inventory service through events. Kafka is not needed: tests read the outbox
-and feed events straight into the consumer's handler."""
+"""Phase 3 behaviour: the monolith only takes payments. Events are fed straight
+into the handlers; the outbox shows what would be published."""
 
 import uuid
 
+import pytest
 from sqlalchemy import select
 
-from app import db, order_saga
-from app.messaging.consumer import handle_event
+from app import db, payment_events, payment_saga
+from app.messaging.consumer import RetryLater, handle_event
 from app.messaging.events import envelope
 from app.messaging.outbox import OutboxMessage
 from tests.contracts import assert_matches_contract, example
 
 
-def place(client, *items):
-    body = {"customer_id": "cust-1", "items": [{"sku": s, "quantity": q} for s, q in items]}
-    response = client.post("/api/orders", json=body)
-    assert response.status_code == 202, response.text
-    return response.json()
+def deliver(handlers, event_type, **data):
+    return handle_event(envelope(event_type, data, producer="test"), handlers, "test")
+
+
+def order_placed(order_id, total_cents):
+    deliver(payment_saga.ORDERS_HANDLERS, "OrderPlaced", order_id=order_id, customer_id="c",
+            currency="USD", total_cents=total_cents,
+            items=[{"sku": "NW-1001", "quantity": 1, "unit_price_cents": total_cents}])
 
 
 def outbox(event_type):
     with db.SessionLocal() as session:
-        rows = session.scalars(
-            select(OutboxMessage).where(OutboxMessage.event_type == event_type)
-        ).all()
+        rows = session.scalars(select(OutboxMessage).where(OutboxMessage.event_type == event_type))
         return [row.payload for row in rows]
 
 
-def inventory_says(event_type, order_id, **extra):
-    event = envelope(event_type, {"order_id": order_id, **extra}, producer="inventory")
-    return handle_event(event, order_saga.HANDLERS, "test")
+def payment(client, order_id):
+    return client.get(f"/api/payments/{order_id}").json()
 
 
-def test_products_come_from_the_catalog(client):
-    response = client.get("/api/products/NW-1002")
-    assert response.json()["price_cents"] == 4850
-    assert response.headers["x-served-by"] == "monolith"
+def test_orders_have_left_the_monolith(client):
+    assert client.get(f"/api/orders/{uuid.uuid4()}").status_code == 404
 
 
-def test_stock_endpoint_has_left_the_monolith(client):
-    assert client.get("/api/stock/NW-1001").status_code == 404
+def test_stock_reserved_charges_and_publishes_payment_captured(client, gateway):
+    order_id = str(uuid.uuid4())
+    order_placed(order_id, 3400)
+    assert payment(client, order_id)["status"] == "PENDING"
+
+    deliver(payment_saga.INVENTORY_HANDLERS, "StockReserved", order_id=order_id)
+
+    assert payment(client, order_id)["status"] == "CAPTURED"
+    [event] = outbox("PaymentCaptured")
+    assert_matches_contract(event, "payment-captured")
+    assert event["data"]["amount_cents"] == 3400
 
 
-def test_placing_an_order_emits_a_valid_order_placed_event(client):
-    placed = place(client, ("NW-1001", 1), ("NW-1006", 2))
-    assert placed["status"] == "PENDING"
-
-    [event] = outbox("OrderPlaced")
-    assert_matches_contract(event, "order-placed")
-    assert event["data"]["order_id"] == placed["order_id"]
-    assert event["data"]["total_cents"] == 3400 + 2 * 2250
-
-
-def test_stock_reserved_and_payment_approved_confirms(client, gateway):
-    order_id = place(client, ("NW-1001", 1))["order_id"]
-    assert inventory_says("StockReserved", order_id)
-
-    assert client.get(f"/api/orders/{order_id}").json()["status"] == "CONFIRMED"
-    assert client.get(f"/api/payments/{order_id}").json()["status"] == "CAPTURED"
-    [event] = outbox("OrderConfirmed")
-    assert_matches_contract(event, "order-confirmed")
-
-
-def test_declined_payment_cancels_and_compensates(client, gateway):
+def test_declines_are_published_without_legacy_codes(client, gateway):
     gateway.result["code"] = "51"
-    order_id = place(client, ("NW-1011", 3))["order_id"]
-    inventory_says("StockReserved", order_id)
+    order_id = str(uuid.uuid4())
+    order_placed(order_id, 74700)
+    deliver(payment_saga.INVENTORY_HANDLERS, "StockReserved", order_id=order_id)
 
-    order = client.get(f"/api/orders/{order_id}").json()
-    assert (order["status"], order["reason"]) == ("CANCELLED", "payment_declined")
-    [event] = outbox("OrderCancelled")  # inventory releases the reservation on this
-    assert_matches_contract(event, "order-cancelled")
+    assert payment(client, order_id)["status"] == "DECLINED"
+    [event] = outbox("PaymentDeclined")
+    assert_matches_contract(event, "payment-declined")
+    assert event["data"]["decline_reason"] == "insufficient_funds"
+    assert "51" not in str(event)
 
 
-def test_stock_rejected_cancels_without_charging(client, gateway):
-    order_id = place(client, ("NW-1012", 1))["order_id"]
-    inventory_says("StockRejected", order_id, reason="out_of_stock", sku="NW-1012")
+def test_stock_reserved_before_order_placed_is_retried(client, gateway):
+    event = envelope("StockReserved", {"order_id": str(uuid.uuid4())}, producer="test")
+    with pytest.raises(RetryLater):
+        handle_event(event, payment_saga.INVENTORY_HANDLERS, "test")
 
-    order = client.get(f"/api/orders/{order_id}").json()
-    assert (order["status"], order["reason"]) == ("CANCELLED", "out_of_stock")
+
+def test_stock_rejected_voids_without_charging(client, gateway):
+    order_id = str(uuid.uuid4())
+    order_placed(order_id, 5500)
+    deliver(payment_saga.INVENTORY_HANDLERS, "StockRejected", order_id=order_id,
+            reason="out_of_stock", sku="NW-1012")
+    assert payment(client, order_id)["status"] == "VOIDED"
     assert gateway.calls == []
 
 
-def test_redelivered_events_are_processed_once(client, gateway):
-    order_id = place(client, ("NW-1001", 1))["order_id"]
-    event = envelope("StockReserved", {"order_id": order_id}, producer="inventory")
-
-    assert handle_event(event, order_saga.HANDLERS, "test") is True
-    assert handle_event(event, order_saga.HANDLERS, "test") is False
+def test_a_payment_is_never_taken_twice(client, gateway):
+    order_id = str(uuid.uuid4())
+    order_placed(order_id, 3400)
+    deliver(payment_saga.INVENTORY_HANDLERS, "StockReserved", order_id=order_id)
+    deliver(payment_saga.INVENTORY_HANDLERS, "StockReserved", order_id=order_id)  # new event_id
     assert len(gateway.calls) == 1
 
 
-def test_consumer_accepts_the_canonical_inventory_examples(client, gateway):
-    for name in ("stock-reserved", "stock-rejected"):
-        event = example(name)
-        event["event_id"] = str(uuid.uuid4())
-        assert handle_event(event, order_saga.HANDLERS, "test") is True  # unknown order: no-op
+def test_consumes_the_canonical_examples(client, gateway):
+    placed = example("order-placed")
+    placed["event_id"] = str(uuid.uuid4())
+    assert handle_event(placed, payment_saga.ORDERS_HANDLERS, "test")
+    reserved = example("stock-reserved")
+    reserved["event_id"] = str(uuid.uuid4())
+    assert handle_event(reserved, payment_saga.INVENTORY_HANDLERS, "test")
 
 
-def test_unknown_sku_is_rejected(client):
-    body = {"customer_id": "cust-1", "items": [{"sku": "NW-9999", "quantity": 1}]}
-    assert client.post("/api/orders", json=body).status_code == 422
+@pytest.mark.parametrize(
+    ("code", "approved", "reason"),
+    [("00", True, None), ("51", False, "insufficient_funds"), ("05", False, "do_not_honor"),
+     ("96", False, "provider_error"), (None, False, "provider_error")],
+)
+def test_acl_translates_legacy_codes(code, approved, reason):
+    outcome = payment_events.translate({"RESULT": code})
+    assert (outcome.approved, outcome.decline_reason) == (approved, reason)

@@ -1,10 +1,4 @@
-"""Orders module: checkout.
-
-Phase 2: inventory has left the monolith, so checkout can no longer be one
-shared transaction. Placing an order now only writes the order and an
-``OrderPlaced`` event (transactional outbox) and returns ``PENDING``. The rest
-of the saga happens in ``order_saga`` as inventory answers.
-"""
+"""Public orders API: identical request and response shapes to the monolith's."""
 
 import uuid
 
@@ -12,15 +6,18 @@ from fastapi import APIRouter, Depends, HTTPException
 from opentelemetry import trace
 from sqlalchemy.orm import Session
 
-from . import catalog_acl, config
+from . import catalog_client, config
 from .db import get_session
 from .messaging.events import ORDERS_TOPIC
 from .messaging.outbox import add_event
 from .models import Order, OrderLine
-from .money import CURRENCY, to_cents
 from .schemas import PlaceOrderIn, merged_quantities
 
 router = APIRouter(prefix="/api/orders", tags=["orders"])
+
+
+def line_view(line: OrderLine) -> dict:
+    return {"sku": line.sku, "quantity": line.quantity, "unit_price_cents": line.unit_price_cents}
 
 
 def order_view(order: Order) -> dict:
@@ -29,35 +26,27 @@ def order_view(order: Order) -> dict:
         "customer_id": order.customer_id,
         "status": order.status,
         "reason": order.cancel_reason,
-        "total_cents": to_cents(order.total),
-        "currency": CURRENCY,
-        "items": [
-            {
-                "sku": line.sku,
-                "quantity": line.quantity,
-                "unit_price_cents": to_cents(line.unit_price),
-            }
-            for line in order.lines
-        ],
+        "total_cents": order.total_cents,
+        "currency": order.currency,
+        "items": [line_view(line) for line in order.lines],
     }
 
 
 def place_order(session: Session, body: PlaceOrderIn) -> Order:
     wanted = merged_quantities(body.items)
-    products = catalog_acl.get_products(list(wanted))  # prices come from the catalog service
-    unknown = sorted(set(wanted) - set(products))
+    prices = catalog_client.prices(list(wanted))
+    unknown = sorted(set(wanted) - set(prices))
     if unknown:
         raise HTTPException(status_code=422, detail=f"unknown sku {', '.join(unknown)}")
 
+    lines = [OrderLine(sku=s, quantity=q, unit_price_cents=prices[s]) for s, q in wanted.items()]
     order = Order(
         id=str(uuid.uuid4()),
         customer_id=body.customer_id,
         status="PENDING",
-        total=sum(products[sku].price * qty for sku, qty in wanted.items()),
-        lines=[
-            OrderLine(sku=sku, quantity=qty, unit_price=products[sku].price)
-            for sku, qty in wanted.items()
-        ],
+        total_cents=sum(line.quantity * line.unit_price_cents for line in lines),
+        currency="USD",
+        lines=lines,
     )
     session.add(order)
     trace.get_current_span().set_attribute("order.id", order.id)
@@ -69,20 +58,13 @@ def place_order(session: Session, body: PlaceOrderIn) -> Order:
         {
             "order_id": order.id,
             "customer_id": order.customer_id,
-            "currency": CURRENCY,
-            "total_cents": to_cents(order.total),
-            "items": [
-                {
-                    "sku": line.sku,
-                    "quantity": line.quantity,
-                    "unit_price_cents": to_cents(line.unit_price),
-                }
-                for line in order.lines
-            ],
+            "currency": order.currency,
+            "total_cents": order.total_cents,
+            "items": [line_view(line) for line in lines],
         },
         producer=config.SERVICE_NAME,
     )
-    session.commit()  # the order and its event, atomically
+    session.commit()  # the order and its OrderPlaced event, atomically
     return order
 
 

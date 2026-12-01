@@ -9,3 +9,5 @@ resources:
   - catalog-backfill.yaml
   - inventory.yaml
   - inventory-backfill.yaml
+  - orders.yaml
+  - orders-backfill.yaml

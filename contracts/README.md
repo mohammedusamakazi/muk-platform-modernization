@@ -10,6 +10,8 @@ canonical example. They are the **only** coupling between services.
 | `OrderCancelled` | `orders.events` | orders | inventory (releases stock) |
 | `StockReserved` | `inventory.events` | inventory | payments (monolith before phase 4) |
 | `StockRejected` | `inventory.events` | inventory | orders |
+| `PaymentCaptured` | `payments.events` | payments (monolith before phase 4) | orders |
+| `PaymentDeclined` | `payments.events` | payments (monolith before phase 4) | orders |
 
 All events share one envelope: `event_id`, `event_type`, `event_version`,
 `occurred_at`, `producer`, `data`. Messages are keyed by `order_id`, so every

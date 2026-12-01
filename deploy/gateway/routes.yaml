@@ -10,8 +10,8 @@ spec:
   rules:
     - matches: [{ path: { type: PathPrefix, value: /api/products } }]
       backendRefs:
-        - { name: monolith, port: 8000, weight: 90 }
-        - { name: catalog, port: 8080, weight: 10 }
+        - { name: monolith, port: 8000, weight: 50 }
+        - { name: catalog, port: 8080, weight: 50 }
     - matches: [{ path: { type: PathPrefix, value: /api/stock } }]
       backendRefs: [{ name: monolith, port: 8000 }]
     - matches: [{ path: { type: PathPrefix, value: /api/orders } }]

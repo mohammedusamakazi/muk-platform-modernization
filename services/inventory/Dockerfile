@@ -7,6 +7,6 @@ RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/inventory ./cmd/in
 
 FROM gcr.io/distroless/static-debian12:nonroot
 COPY --from=build /out/inventory /inventory
-USER nonroot:nonroot
+USER 65532:65532 # distroless "nonroot"; numeric so Kubernetes can enforce runAsNonRoot
 EXPOSE 8080
 ENTRYPOINT ["/inventory"]

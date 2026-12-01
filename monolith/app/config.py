@@ -17,5 +17,6 @@ def database_url() -> str:
 
 SERVICE_NAME = os.getenv("OTEL_SERVICE_NAME", "monolith")
 CATALOG_URL = os.getenv("CATALOG_URL", "http://catalog:8080")
+KAFKA_BOOTSTRAP_SERVERS = os.getenv("KAFKA_BOOTSTRAP_SERVERS", "")
 LEGACYPAY_URL = os.getenv("LEGACYPAY_URL", "http://legacypay:8000")
 LEGACYPAY_MERCHANT_ID = os.getenv("LEGACYPAY_MERCHANT_ID", "NWG-0001")

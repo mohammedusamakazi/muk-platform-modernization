@@ -1,0 +1,17 @@
+# Database per service: inventory owns its own PostgreSQL cluster. CloudNativePG writes
+# the connection URI to the `inventory-db-app` secret (key `uri`).
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: inventory-db
+spec:
+  instances: 1
+  storage:
+    size: 1Gi
+  bootstrap:
+    initdb:
+      database: inventory
+      owner: inventory
+  resources:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits: { memory: 512Mi }

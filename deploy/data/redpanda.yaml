@@ -1,0 +1,68 @@
+# Single-node Redpanda (Kafka API) for the demo cluster. On AWS this is replaced
+# by Amazon MSK (see infra/aws). Data lives in an emptyDir: fine for CI, not for production.
+apiVersion: v1
+kind: Service
+metadata:
+  name: redpanda
+  labels:
+    app.kubernetes.io/name: redpanda
+spec:
+  clusterIP: None # headless: gives the pod a stable DNS name to advertise
+  publishNotReadyAddresses: true
+  selector:
+    app.kubernetes.io/name: redpanda
+  ports:
+    - { name: kafka, port: 9092, targetPort: kafka }
+    - { name: admin, port: 9644, targetPort: admin }
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: redpanda
+  labels:
+    app.kubernetes.io/name: redpanda
+spec:
+  serviceName: redpanda
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: redpanda
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: redpanda
+    spec:
+      containers:
+        - name: redpanda
+          image: docker.redpanda.com/redpandadata/redpanda:v25.3.17
+          args:
+            - redpanda
+            - start
+            - --mode
+            - dev-container
+            - --smp
+            - "1"
+            - --memory
+            - 1G
+            - --default-log-level=info
+            - --kafka-addr
+            - internal://0.0.0.0:9092
+            - --advertise-kafka-addr
+            - internal://redpanda-0.redpanda.northwind.svc.cluster.local:9092
+            - --rpc-addr
+            - 0.0.0.0:33145
+            - --advertise-rpc-addr
+            - redpanda-0.redpanda.northwind.svc.cluster.local:33145
+          ports:
+            - { name: kafka, containerPort: 9092 }
+            - { name: admin, containerPort: 9644 }
+          readinessProbe:
+            httpGet: { path: /v1/status/ready, port: admin }
+            periodSeconds: 5
+          resources:
+            requests: { cpu: 200m, memory: 1Gi }
+            limits: { memory: 1536Mi }
+          volumeMounts:
+            - { name: data, mountPath: /var/lib/redpanda/data }
+      volumes:
+        - { name: data, emptyDir: {} }

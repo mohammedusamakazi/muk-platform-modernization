@@ -3,3 +3,5 @@ kind: Kustomization
 resources:
   - monolith-db.yaml
   - catalog-db.yaml
+  - inventory-db.yaml
+  - redpanda.yaml

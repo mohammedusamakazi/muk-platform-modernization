@@ -6,3 +6,4 @@ data:
   OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector.observability.svc.cluster.local:4317
   LEGACYPAY_URL: http://legacypay:8000
   CATALOG_URL: http://catalog:8080
+  KAFKA_BOOTSTRAP_SERVERS: redpanda:9092

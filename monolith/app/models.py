@@ -7,6 +7,8 @@ Phase 1: the catalog service owns product data. The ``products`` table below is
 frozen: the monolith no longer reads it (it calls the catalog through
 ``catalog_acl``), and the foreign keys into it are gone. It stays only as the
 backfill source and as a rollback path, and is dropped with the monolith in phase 4.
+
+Phase 2: the same happens to ``stock``, now owned by the inventory service.
 """
 
 from datetime import UTC, datetime
@@ -34,6 +36,8 @@ class Product(Base):
 
 
 class Stock(Base):
+    """FROZEN since phase 2: backfill source only. Owned by the inventory service."""
+
     __tablename__ = "stock"
 
     sku: Mapped[str] = mapped_column(String(32), primary_key=True)

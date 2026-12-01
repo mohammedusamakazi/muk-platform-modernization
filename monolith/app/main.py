@@ -1,4 +1,8 @@
-"""Northwind Goods: the legacy monolith (catalog, inventory, orders, payments in one process)."""
+"""Northwind Goods: the legacy monolith.
+
+Phase 2: catalog and inventory have moved out. The monolith still owns orders
+and payments, and now talks to inventory through Redpanda events.
+"""
 
 import logging
 from contextlib import asynccontextmanager
@@ -7,7 +11,10 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from opentelemetry.instrumentation.sqlalchemy import SQLAlchemyInstrumentor
 
-from . import catalog, catalog_acl, config, db, inventory, orders, payments, seed
+from . import catalog, catalog_acl, config, db, order_saga, orders, payments, seed
+from .messaging.consumer import EventConsumer
+from .messaging.events import INVENTORY_TOPIC
+from .messaging.outbox import OutboxRelay
 from .observability import instrument_app, setup_tracing
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
@@ -22,13 +29,30 @@ async def lifespan(_: FastAPI):
     db.Base.metadata.create_all(engine)
     with db.SessionLocal() as session:
         seed.seed_if_empty(session)
+
+    workers = []
+    if config.KAFKA_BOOTSTRAP_SERVERS:  # unset in unit tests
+        workers = [
+            OutboxRelay(config.KAFKA_BOOTSTRAP_SERVERS, config.SERVICE_NAME),
+            EventConsumer(
+                config.KAFKA_BOOTSTRAP_SERVERS,
+                group_id="monolith-orders",
+                topic=INVENTORY_TOPIC,
+                handlers=order_saga.HANDLERS,
+                service=config.SERVICE_NAME,
+            ),
+        ]
+        for worker in workers:
+            worker.start()
     yield
+    for worker in workers:
+        worker.stop()
     engine.dispose()
 
 
 app = FastAPI(title="Northwind Goods monolith", lifespan=lifespan)
 instrument_app(app, config.SERVICE_NAME)
-for module in (catalog, inventory, orders, payments):
+for module in (catalog, orders, payments):
     app.include_router(module.router)
 
 

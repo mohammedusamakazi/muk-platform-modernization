@@ -4,12 +4,14 @@ on:
   pull_request:
     paths:
       - "monolith/**"
+      - "contracts/**"
       - ".github/workflows/_service-ci.yml"
       - ".github/workflows/ci-monolith.yml"
   push:
     branches: [main]
     paths:
       - "monolith/**"
+      - "contracts/**"
       - ".github/workflows/_service-ci.yml"
       - ".github/workflows/ci-monolith.yml"
 

@@ -1,21 +1,32 @@
-# Northwind Goods · monolith to microservices · Phase 1 of 4
+# Northwind Goods · monolith to microservices · Phase 2 of 4
 
-> You are on tag **`phase-1-catalog`**. The full write-up (architecture, ADRs, diagrams) lives on the
+> You are on tag **`phase-2-inventory`**. The full write-up (architecture, ADRs, diagrams) lives on the
 > `main` branch README. Each phase tag deploys and passes the same end-to-end smoke tests.
 
 ## What this phase is
 
-The **catalog** is the first area to leave the monolith. It is read-heavy, has no write path in the
-storefront and other areas only need prices from it, so it is the lowest-risk first move.
+**Inventory** leaves the monolith. Stock is written during checkout, so the old single database
+transaction (lock stock, charge the card, commit) cannot cross a service boundary. Checkout becomes a
+**choreographed saga** over events:
 
-- `services/catalog`: a Go service with its **own PostgreSQL cluster** and an integer-cents money model.
-- `catalog-backfill` Job: copies products out of the monolith's table, converting `NUMERIC` dollars
-  to cents. It is idempotent and read-only against the monolith.
-- `monolith/app/catalog_acl.py`: an **anti-corruption layer**. The monolith now asks the catalog
-  service for products and translates them back into its legacy decimal model. Its own `products` table
-  is frozen (kept only for rollback) and the foreign keys into it are gone.
-- The gateway moved `/api/products` in three commits: **10% → 50% → 100%**. Read-only traffic is safe to
-  split by weight. See `git log -p deploy/gateway/routes.yaml`.
+```
+monolith:  POST /api/orders -> order PENDING + OrderPlaced (outbox, same transaction) -> 202
+inventory: OrderPlaced      -> reserve every line or none -> StockReserved | StockRejected
+monolith:  StockReserved    -> charge LegacyPay -> OrderConfirmed | OrderCancelled(payment_declined)
+inventory: OrderCancelled   -> release the reservation (compensation)
+```
+
+- `services/inventory`: a Go service with its own PostgreSQL cluster, a backfill job and the reservation logic
+  (`internal/saga`).
+- **Redpanda** (Kafka API) carries the events. Messages are keyed by `order_id`, so the events for one order
+  stay in order.
+- **Transactional outbox** on both sides: a state change and its event commit together, and a relay
+  publishes them. Consumers record `event_id`s, so redelivered events are processed once.
+- `contracts/events`: JSON Schemas for every event. Producers validate what they emit and consumers parse the
+  canonical examples, in CI.
+- The gateway cuts `/api/stock` over to inventory in **one step**. Unlike catalog reads, stock has one writer,
+  so it cannot be split by weight.
+- The public API does not change. `POST /api/orders` already returned `202` plus a status that clients poll.
 
 ## Run it
 
@@ -29,7 +40,7 @@ make down    # delete the cluster
 
 ## Next phase
 
-`git checkout phase-2-inventory`: inventory moves out and Redpanda events with a transactional outbox replace the shared transaction.
+`git checkout phase-3-orders`: orders becomes its own service and the monolith shrinks to payments only.
 
 ---
 

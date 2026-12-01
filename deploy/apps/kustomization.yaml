@@ -7,3 +7,5 @@ resources:
   - monolith.yaml
   - catalog.yaml
   - catalog-backfill.yaml
+  - inventory.yaml
+  - inventory-backfill.yaml

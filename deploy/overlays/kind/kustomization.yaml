@@ -17,3 +17,6 @@ images:
   - name: northwind/catalog
     newName: ghcr.io/mohammedusamakazi/northwind-catalog
     newTag: dev
+  - name: northwind/inventory
+    newName: ghcr.io/mohammedusamakazi/northwind-inventory
+    newTag: dev

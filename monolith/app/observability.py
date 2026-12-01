@@ -16,7 +16,7 @@ from opentelemetry.instrumentation.httpx import HTTPXClientInstrumentor
 from opentelemetry.sdk.resources import Resource
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import BatchSpanProcessor
-from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
+from prometheus_client import CONTENT_TYPE_LATEST, Counter, Gauge, Histogram, generate_latest
 
 HTTP_REQUESTS = Counter(
     "http_requests_total", "HTTP requests served", ["service", "method", "route", "status"]
@@ -25,6 +25,12 @@ HTTP_LATENCY = Histogram(
     "http_request_duration_seconds", "HTTP request latency", ["service", "method", "route"]
 )
 ORDERS = Counter("northwind_orders_total", "Orders by final status", ["service", "status"])
+OUTBOX_PENDING = Gauge(
+    "northwind_outbox_pending", "Outbox rows not yet published to Kafka", ["service"]
+)
+EVENTS_CONSUMED = Counter(
+    "northwind_events_consumed_total", "Events handled (deduplicated)", ["service", "event_type"]
+)
 
 _SKIP = {"/metrics", "/healthz"}
 

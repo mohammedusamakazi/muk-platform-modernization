@@ -4,12 +4,12 @@ into the handlers; the outbox shows what would be published."""
 import uuid
 
 import pytest
-from sqlalchemy import select
-
 from app import db, payment_events, payment_saga
 from app.messaging.consumer import RetryLater, handle_event
 from app.messaging.events import envelope
 from app.messaging.outbox import OutboxMessage
+from sqlalchemy import select
+
 from tests.contracts import assert_matches_contract, example
 
 

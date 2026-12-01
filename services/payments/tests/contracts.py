@@ -5,7 +5,11 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator, FormatChecker
 
-CONTRACTS = Path(__file__).resolve().parents[2] / "contracts" / "events"
+CONTRACTS = next(
+    p / "contracts" / "events"
+    for p in Path(__file__).resolve().parents
+    if (p / "contracts" / "events").is_dir()
+)
 
 
 def assert_matches_contract(event: dict, name: str) -> None:

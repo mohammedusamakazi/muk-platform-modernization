@@ -4,13 +4,13 @@ outbox table and a price stub; events are fed straight into the handlers."""
 import uuid
 from decimal import Decimal
 
-from sqlalchemy import select
-
 from app import db, saga
 from app.backfill import to_cents
 from app.messaging.consumer import handle_event
 from app.messaging.events import envelope
 from app.messaging.outbox import OutboxMessage
+from sqlalchemy import select
+
 from tests.contracts import assert_matches_contract, example
 
 

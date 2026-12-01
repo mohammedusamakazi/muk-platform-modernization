@@ -4,12 +4,12 @@ and LegacyPay is replaced at the anti-corruption layer."""
 import uuid
 
 import pytest
-from sqlalchemy import select
-
 from app import db, saga
 from app.messaging.consumer import RetryLater, handle_event
 from app.messaging.events import envelope
 from app.messaging.outbox import OutboxMessage
+from sqlalchemy import select
+
 from tests.contracts import assert_matches_contract, example
 
 

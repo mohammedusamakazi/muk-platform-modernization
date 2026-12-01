@@ -1,0 +1,25 @@
+name: ci / catalog
+
+on:
+  pull_request:
+    paths:
+      - "services/catalog/**"
+      - ".github/workflows/_service-ci.yml"
+      - ".github/workflows/ci-catalog.yml"
+  push:
+    branches: [main]
+    paths:
+      - "services/catalog/**"
+      - ".github/workflows/_service-ci.yml"
+      - ".github/workflows/ci-catalog.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: ./.github/workflows/_service-ci.yml
+    with:
+      service: catalog
+      path: services/catalog
+      language: go

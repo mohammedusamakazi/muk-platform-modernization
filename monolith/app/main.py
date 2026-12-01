@@ -3,10 +3,11 @@
 import logging
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 from opentelemetry.instrumentation.sqlalchemy import SQLAlchemyInstrumentor
 
-from . import catalog, config, db, inventory, orders, payments, seed
+from . import catalog, catalog_acl, config, db, inventory, orders, payments, seed
 from .observability import instrument_app, setup_tracing
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
@@ -29,3 +30,8 @@ app = FastAPI(title="Northwind Goods monolith", lifespan=lifespan)
 instrument_app(app, config.SERVICE_NAME)
 for module in (catalog, inventory, orders, payments):
     app.include_router(module.router)
+
+
+@app.exception_handler(catalog_acl.CatalogUnavailable)
+def catalog_unavailable(_: Request, exc: catalog_acl.CatalogUnavailable) -> JSONResponse:
+    return JSONResponse(status_code=503, content={"detail": f"catalog unavailable: {exc}"})

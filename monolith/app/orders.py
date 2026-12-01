@@ -13,9 +13,9 @@ from opentelemetry import trace
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from . import config, legacypay_client
+from . import catalog_acl, config, legacypay_client
 from .db import get_session
-from .models import Order, OrderLine, Payment, Product, Stock
+from .models import Order, OrderLine, Payment, Stock
 from .money import CURRENCY, to_cents
 from .observability import ORDERS
 from .schemas import PlaceOrderIn, merged_quantities
@@ -49,9 +49,7 @@ def _cancel(order: Order, reason: str) -> None:
 
 def place_order(session: Session, body: PlaceOrderIn) -> Order:
     wanted = merged_quantities(body.items)
-    products = {
-        p.sku: p for p in session.scalars(select(Product).where(Product.sku.in_(list(wanted))))
-    }
+    products = catalog_acl.get_products(list(wanted))  # prices now come from the catalog service
     unknown = sorted(set(wanted) - set(products))
     if unknown:
         raise HTTPException(status_code=422, detail=f"unknown sku {', '.join(unknown)}")

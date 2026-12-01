@@ -5,3 +5,5 @@ resources:
   - config.yaml
   - legacypay.yaml
   - monolith.yaml
+  - catalog.yaml
+  - catalog-backfill.yaml

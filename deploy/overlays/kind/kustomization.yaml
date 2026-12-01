@@ -14,3 +14,6 @@ images:
   - name: northwind/legacypay
     newName: ghcr.io/mohammedusamakazi/northwind-legacypay
     newTag: dev
+  - name: northwind/catalog
+    newName: ghcr.io/mohammedusamakazi/northwind-catalog
+    newTag: dev

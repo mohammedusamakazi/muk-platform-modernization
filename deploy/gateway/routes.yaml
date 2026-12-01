@@ -1,4 +1,5 @@
-# Phase 0: every path goes to the monolith. Each rule is one "strangler dial".
+# Phase 1: the catalog moves. Read-only traffic is safe to split by weight, so
+# /api/products shifts gradually: 10% -> 50% -> 100% (one commit each).
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
@@ -8,7 +9,9 @@ spec:
     - name: northwind
   rules:
     - matches: [{ path: { type: PathPrefix, value: /api/products } }]
-      backendRefs: [{ name: monolith, port: 8000 }]
+      backendRefs:
+        - { name: monolith, port: 8000, weight: 90 }
+        - { name: catalog, port: 8080, weight: 10 }
     - matches: [{ path: { type: PathPrefix, value: /api/stock } }]
       backendRefs: [{ name: monolith, port: 8000 }]
     - matches: [{ path: { type: PathPrefix, value: /api/orders } }]

@@ -1,11 +1,24 @@
 {
-  "phase": "phase-0-monolith",
+  "phase": "phase-1-catalog (canary 10%)",
   "routing": {
-    "products": ["monolith"],
-    "stock": ["monolith"],
-    "orders": ["monolith"],
-    "payments": ["monolith"]
+    "products": [
+      "monolith",
+      "catalog"
+    ],
+    "stock": [
+      "monolith"
+    ],
+    "orders": [
+      "monolith"
+    ],
+    "payments": [
+      "monolith"
+    ]
   },
   "entry_service": "monolith",
-  "trace_services": ["monolith", "legacypay"]
+  "trace_services": [
+    "monolith",
+    "catalog",
+    "legacypay"
+  ]
 }

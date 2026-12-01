@@ -1,8 +1,12 @@
 """The monolith's single shared schema.
 
-Every module reads and writes every table, and foreign keys cross module
-boundaries (order_lines -> products, stock -> products). That coupling is the
-reason the migration exists.
+Every module reads and writes every table. That coupling is the reason the
+migration exists.
+
+Phase 1: the catalog service owns product data. The ``products`` table below is
+frozen: the monolith no longer reads it (it calls the catalog through
+``catalog_acl``), and the foreign keys into it are gone. It stays only as the
+backfill source and as a rollback path, and is dropped with the monolith in phase 4.
 """
 
 from datetime import UTC, datetime
@@ -19,6 +23,8 @@ def _now() -> datetime:
 
 
 class Product(Base):
+    """FROZEN since phase 1: backfill source only. Owned by the catalog service."""
+
     __tablename__ = "products"
 
     sku: Mapped[str] = mapped_column(String(32), primary_key=True)
@@ -30,7 +36,7 @@ class Product(Base):
 class Stock(Base):
     __tablename__ = "stock"
 
-    sku: Mapped[str] = mapped_column(ForeignKey("products.sku"), primary_key=True)
+    sku: Mapped[str] = mapped_column(String(32), primary_key=True)
     quantity: Mapped[int] = mapped_column(Integer)  # units available to sell
 
 
@@ -54,7 +60,7 @@ class OrderLine(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     order_id: Mapped[str] = mapped_column(ForeignKey("orders.id"))
-    sku: Mapped[str] = mapped_column(ForeignKey("products.sku"))
+    sku: Mapped[str] = mapped_column(String(32))
     quantity: Mapped[int] = mapped_column(Integer)
     unit_price: Mapped[Decimal] = mapped_column(Numeric(10, 2))
 

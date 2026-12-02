@@ -23,7 +23,7 @@ module "vpc" {
   enable_nat_gateway = true
   single_nat_gateway = true # cost over resilience: this is a demo environment
 
-  public_subnet_tags  = {
+  public_subnet_tags = {
     "kubernetes.io/role/elb" = 1
   }
   private_subnet_tags = {
@@ -45,12 +45,12 @@ module "eks" {
   subnet_ids = module.vpc.private_subnets
 
   addons = {
-    coredns                = {}
-    kube-proxy             = {}
+    coredns    = {}
+    kube-proxy = {}
     eks-pod-identity-agent = {
       before_compute = true
     }
-    vpc-cni                = {
+    vpc-cni = {
       before_compute = true
     }
   }

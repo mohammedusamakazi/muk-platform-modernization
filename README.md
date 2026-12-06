@@ -63,6 +63,9 @@ Platform: Envoy Gateway (Gateway API) · CloudNativePG (a cluster per service) �
 OpenTelemetry Collector → Jaeger · Prometheus → Grafana. On AWS: EKS · RDS · MSK (optional, Terraform in
 [`infra/aws`](infra/aws)).
 
+Who owns which data, the two kinds of communication, checkout end to end, where it runs and what
+happens when each part fails: **[docs/architecture.md](docs/architecture.md)**.
+
 ## Tech stack, and why
 
 | Layer | Chosen | Why this | Why not the usual alternative |
@@ -201,6 +204,22 @@ re-deploys every phase tag.
 | [0011](docs/adr/0011-kind-in-ci-eks-optional.md) | kind in CI as the source of truth; EKS optional |
 | [0012](docs/adr/0012-languages-and-shared-code.md) | Go and Python; copy plumbing, don't share it |
 
+## Proven in CI
+
+Every change deploys the whole system to a fresh Kubernetes cluster on GitHub's runners and tests it
+through the gateway, exactly as a customer would. From the `e2e (kind)` run on `main` on 6 December 2026:
+
+| Check | Result |
+|---|---|
+| Deploy | gateway, 4 services, LegacyPay, 4 PostgreSQL clusters, Redpanda and the observability stack up on a fresh kind cluster |
+| End-to-end tests | **7 of 7 passed**: routing per phase, product detail and 404, checkout confirms and takes stock, out-of-stock cancels, a declined payment cancels and releases stock, unknown SKU rejected, one trace across all services |
+| Load test (k6, in-cluster, 30 s) | **4,410 requests, 0% errors, p95 2.4 ms** |
+| Every migration phase | the phase matrix deploys and tests all five tags, `phase-0-monolith` to `phase-4-services` |
+| Each service | lint, unit and contract tests, image build, Trivy scan, SPDX SBOM |
+
+The latest results are always in the [`e2e (kind)` runs](https://github.com/mohammedusamakazi/muk-platform-modernization/actions/workflows/e2e-kind.yml)
+and the [phase matrix](https://github.com/mohammedusamakazi/muk-platform-modernization/actions/workflows/phase-matrix.yml).
+
 ## CI
 
 | Workflow | Trigger | What it proves |
@@ -236,7 +255,7 @@ The short version (the full list is in [docs/production.md](docs/production.md))
 │   └── platform/        Helm values, Jaeger, OTel Collector
 ├── infra/aws/           Terraform: VPC, EKS, RDS, MSK (optional, validated in CI)
 ├── tests/smoke/ load/   phase-aware end-to-end tests, k6
-├── docs/                concepts, tech stack, use cases, ADRs, phases, runbook, production, AWS, diagrams
+├── docs/                architecture, concepts, tech stack, use cases, ADRs, phases, runbook, production, AWS, diagrams
 └── scripts/ Makefile    one command per step
 ```
 

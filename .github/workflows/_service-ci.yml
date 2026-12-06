@@ -77,6 +77,9 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - uses: docker/setup-buildx-action@v4
+      - name: Date for the security-refresh layer
+        id: today
+        run: echo "date=$(date -u +%F)" >> "$GITHUB_OUTPUT"
       - name: Build
         uses: docker/build-push-action@v6
         with:
@@ -84,6 +87,8 @@ jobs:
           load: true
           push: false
           tags: muk-${{ inputs.service }}:ci
+          # Rebuilds the OS-upgrade layer daily (Python images); a no-op for Go images.
+          build-args: SECURITY_REFRESH=${{ steps.today.outputs.date }}
           cache-from: type=gha,scope=${{ inputs.service }}
           cache-to: type=gha,mode=max,scope=${{ inputs.service }}
       - name: Scan image (Trivy)

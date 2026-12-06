@@ -7,7 +7,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /srv
 # Pick up Debian security fixes released after the base image was built.
-RUN apt-get update \
+# CI passes today's date as SECURITY_REFRESH, so this layer is rebuilt at least
+# once a day instead of being served from the build cache forever.
+ARG SECURITY_REFRESH=unset
+RUN echo "security refresh: ${SECURITY_REFRESH}" \
+ && apt-get update \
  && apt-get upgrade -y --no-install-recommends \
  && rm -rf /var/lib/apt/lists/*
 COPY requirements.txt .

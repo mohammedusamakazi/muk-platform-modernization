@@ -1,4 +1,4 @@
-// Command inventory is the Northwind inventory service.
+// Command inventory is the MUK inventory service.
 //
 //	inventory serve     # HTTP API on :8080 + outbox relay + orders.events consumer (default)
 //	inventory seed      # load the snapshot into an empty database (fresh environments)
@@ -20,13 +20,13 @@ import (
 
 	"github.com/twmb/franz-go/pkg/kgo"
 
-	"github.com/mohammedusamakazi/northwind-platform-modernization/services/inventory/internal/api"
-	"github.com/mohammedusamakazi/northwind-platform-modernization/services/inventory/internal/backfill"
-	"github.com/mohammedusamakazi/northwind-platform-modernization/services/inventory/internal/messaging"
-	"github.com/mohammedusamakazi/northwind-platform-modernization/services/inventory/internal/platform"
-	"github.com/mohammedusamakazi/northwind-platform-modernization/services/inventory/internal/saga"
-	"github.com/mohammedusamakazi/northwind-platform-modernization/services/inventory/internal/seed"
-	"github.com/mohammedusamakazi/northwind-platform-modernization/services/inventory/internal/store"
+	"github.com/mohammedusamakazi/muk-platform-modernization/services/inventory/internal/api"
+	"github.com/mohammedusamakazi/muk-platform-modernization/services/inventory/internal/backfill"
+	"github.com/mohammedusamakazi/muk-platform-modernization/services/inventory/internal/messaging"
+	"github.com/mohammedusamakazi/muk-platform-modernization/services/inventory/internal/platform"
+	"github.com/mohammedusamakazi/muk-platform-modernization/services/inventory/internal/saga"
+	"github.com/mohammedusamakazi/muk-platform-modernization/services/inventory/internal/seed"
+	"github.com/mohammedusamakazi/muk-platform-modernization/services/inventory/internal/store"
 )
 
 const service = "inventory"

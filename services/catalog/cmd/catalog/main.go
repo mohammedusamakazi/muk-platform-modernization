@@ -1,4 +1,4 @@
-// Command catalog is the Northwind catalog service.
+// Command catalog is the MUK catalog service.
 //
 //	catalog serve     # HTTP API on :8080 (default)
 //	catalog seed      # load the snapshot into an empty database (fresh environments)
@@ -16,11 +16,11 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/mohammedusamakazi/northwind-platform-modernization/services/catalog/internal/api"
-	"github.com/mohammedusamakazi/northwind-platform-modernization/services/catalog/internal/backfill"
-	"github.com/mohammedusamakazi/northwind-platform-modernization/services/catalog/internal/platform"
-	"github.com/mohammedusamakazi/northwind-platform-modernization/services/catalog/internal/seed"
-	"github.com/mohammedusamakazi/northwind-platform-modernization/services/catalog/internal/store"
+	"github.com/mohammedusamakazi/muk-platform-modernization/services/catalog/internal/api"
+	"github.com/mohammedusamakazi/muk-platform-modernization/services/catalog/internal/backfill"
+	"github.com/mohammedusamakazi/muk-platform-modernization/services/catalog/internal/platform"
+	"github.com/mohammedusamakazi/muk-platform-modernization/services/catalog/internal/seed"
+	"github.com/mohammedusamakazi/muk-platform-modernization/services/catalog/internal/store"
 )
 
 const service = "catalog"

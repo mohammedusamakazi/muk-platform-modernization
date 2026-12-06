@@ -11,7 +11,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/mohammedusamakazi/northwind-platform-modernization/services/inventory/internal/store"
+	"github.com/mohammedusamakazi/muk-platform-modernization/services/inventory/internal/store"
 )
 
 // Writer is the part of the inventory store the backfill needs.

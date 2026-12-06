@@ -11,7 +11,7 @@ resources:
   - payments.yaml
 configMapGenerator:
   # Shared settings, read by every service through envFrom. Overlays merge their own values.
-  - name: northwind-config
+  - name: muk-config
     options:
       disableNameSuffixHash: true
     literals:

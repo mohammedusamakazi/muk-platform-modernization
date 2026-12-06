@@ -24,12 +24,12 @@ HTTP_REQUESTS = Counter(
 HTTP_LATENCY = Histogram(
     "http_request_duration_seconds", "HTTP request latency", ["service", "method", "route"]
 )
-ORDERS = Counter("northwind_orders_total", "Orders by final status", ["service", "status"])
+ORDERS = Counter("muk_orders_total", "Orders by final status", ["service", "status"])
 OUTBOX_PENDING = Gauge(
-    "northwind_outbox_pending", "Outbox rows not yet published to Kafka", ["service"]
+    "muk_outbox_pending", "Outbox rows not yet published to Kafka", ["service"]
 )
 EVENTS_CONSUMED = Counter(
-    "northwind_events_consumed_total", "Events handled (deduplicated)", ["service", "event_type"]
+    "muk_events_consumed_total", "Events handled (deduplicated)", ["service", "event_type"]
 )
 
 _SKIP = {"/metrics", "/healthz"}

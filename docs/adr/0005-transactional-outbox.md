@@ -20,7 +20,7 @@ event for a change that rolled back.
 
 ## Consequences
 - No lost or phantom events. Duplicates are possible and harmless.
-- The relay adds up to ~0.5 s of latency, visible as `northwind_outbox_pending` in Grafana.
+- The relay adds up to ~0.5 s of latency, visible as `muk_outbox_pending` in Grafana.
 - **Debezium/CDC deferred:** log-based CDC removes polling and latency but adds Kafka Connect to operate.
   The polling relay is about 80 lines per language and easy to explain; CDC is the production upgrade
   ([production notes](../production.md)).

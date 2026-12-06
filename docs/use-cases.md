@@ -1,6 +1,6 @@
 # Where this applies in the real world
 
-Northwind Goods is made up, but its problems are common. The same playbook (facade, one
+MUK Goods is made up, but its problems are common. The same playbook (facade, one
 capability at a time, database per service, events with an outbox, sagas, anti-corruption layers)
 applies whenever a working system has become too coupled to change safely.
 

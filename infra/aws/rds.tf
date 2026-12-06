@@ -40,7 +40,7 @@ resource "aws_db_instance" "services" {
   storage_type      = "gp3"
   storage_encrypted = true
 
-  username                    = "northwind_admin"
+  username                    = "muk_admin"
   manage_master_user_password = true # stored in Secrets Manager, never in state as plain text
 
   db_subnet_group_name   = aws_db_subnet_group.services[0].name

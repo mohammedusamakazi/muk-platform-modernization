@@ -1,4 +1,4 @@
-module github.com/mohammedusamakazi/northwind-platform-modernization/services/catalog
+module github.com/mohammedusamakazi/muk-platform-modernization/services/catalog
 
 go 1.26.0
 

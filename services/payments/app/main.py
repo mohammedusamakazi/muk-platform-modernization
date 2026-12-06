@@ -1,4 +1,4 @@
-"""Northwind payments service (extracted from the monolith in phase 4)."""
+"""MUK payments service (extracted from the monolith in phase 4)."""
 
 import logging
 from contextlib import asynccontextmanager
@@ -47,6 +47,6 @@ async def lifespan(_: FastAPI):
     engine.dispose()
 
 
-app = FastAPI(title="Northwind payments", lifespan=lifespan)
+app = FastAPI(title="MUK payments", lifespan=lifespan)
 instrument_app(app, config.SERVICE_NAME)
 app.include_router(api.router)

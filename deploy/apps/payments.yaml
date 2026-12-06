@@ -4,7 +4,7 @@ metadata:
   name: payments
   labels:
     app.kubernetes.io/name: payments
-    app.kubernetes.io/part-of: northwind
+    app.kubernetes.io/part-of: muk
 spec:
   replicas: 1
   selector:
@@ -14,7 +14,7 @@ spec:
     metadata:
       labels:
         app.kubernetes.io/name: payments
-        app.kubernetes.io/part-of: northwind
+        app.kubernetes.io/part-of: muk
     spec:
       securityContext:
         runAsNonRoot: true
@@ -22,13 +22,13 @@ spec:
           type: RuntimeDefault
       containers:
         - name: payments
-          image: northwind/payments
+          image: muk/payments
           ports:
             - name: http
               containerPort: 8000
           envFrom:
             - configMapRef:
-                name: northwind-config
+                name: muk-config
           env:
             - name: OTEL_SERVICE_NAME
               value: payments

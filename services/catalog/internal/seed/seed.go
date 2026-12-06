@@ -8,7 +8,7 @@ import (
 	_ "embed"
 	"encoding/json"
 
-	"github.com/mohammedusamakazi/northwind-platform-modernization/services/catalog/internal/store"
+	"github.com/mohammedusamakazi/muk-platform-modernization/services/catalog/internal/store"
 )
 
 //go:embed products.json

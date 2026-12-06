@@ -14,10 +14,10 @@ import (
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/trace"
 
-	"github.com/mohammedusamakazi/northwind-platform-modernization/services/inventory/internal/platform"
+	"github.com/mohammedusamakazi/muk-platform-modernization/services/inventory/internal/platform"
 )
 
-var tracer = otel.Tracer("github.com/mohammedusamakazi/northwind/inventory/messaging")
+var tracer = otel.Tracer("github.com/mohammedusamakazi/muk/inventory/messaging")
 
 // Enqueue stages an event in the caller's transaction (transactional outbox).
 // The current trace context is stored with it so the trace continues after Kafka.

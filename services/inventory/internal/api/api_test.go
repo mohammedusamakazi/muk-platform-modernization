@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/mohammedusamakazi/northwind-platform-modernization/services/inventory/internal/store"
+	"github.com/mohammedusamakazi/muk-platform-modernization/services/inventory/internal/store"
 )
 
 type fakeStock map[string]int

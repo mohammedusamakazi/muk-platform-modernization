@@ -10,14 +10,14 @@ a baseline taken *before* the first extraction, none of that can be shown.
 ## Decision
 - Instrument the monolith in phase 0: OpenTelemetry traces (FastAPI, SQLAlchemy, httpx) to an
   **OTel Collector**, then **Jaeger**; Prometheus metrics with the same names in every service
-  (`http_requests_total`, `http_request_duration_seconds`, `northwind_orders_total`,
-  `northwind_outbox_pending`, `northwind_events_consumed_total`) scraped by a PodMonitor into **Grafana**.
+  (`http_requests_total`, `http_request_duration_seconds`, `muk_orders_total`,
+  `muk_outbox_pending`, `muk_events_consumed_total`) scraped by a PodMonitor into **Grafana**.
 - Every response carries `x-served-by`.
 - Trace context crosses Kafka (stored in the outbox, sent as headers), so one checkout is one trace in
   every phase.
 - The smoke tests query Jaeger and assert which services appear in a checkout trace per phase (`tests/smoke/expected.json`).
 
 ## Consequences
-- Each phase can be compared with phase 0 on the same dashboard ("Northwind · Service overview").
+- Each phase can be compared with phase 0 on the same dashboard ("MUK · Service overview").
 - Services export to the Collector, never to a backend, so swapping Jaeger for Tempo or a vendor changes
   one config file.

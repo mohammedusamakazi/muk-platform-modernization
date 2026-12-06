@@ -1,8 +1,8 @@
-# Northwind Goods · Monolith to microservices, one phase at a time
+# MUK Goods · Monolith to microservices, one phase at a time
 
-[![e2e (kind)](https://github.com/mohammedusamakazi/northwind-platform-modernization/actions/workflows/e2e-kind.yml/badge.svg)](https://github.com/mohammedusamakazi/northwind-platform-modernization/actions/workflows/e2e-kind.yml)
-[![phase matrix](https://github.com/mohammedusamakazi/northwind-platform-modernization/actions/workflows/phase-matrix.yml/badge.svg)](https://github.com/mohammedusamakazi/northwind-platform-modernization/actions/workflows/phase-matrix.yml)
-[![terraform](https://github.com/mohammedusamakazi/northwind-platform-modernization/actions/workflows/terraform.yml/badge.svg)](https://github.com/mohammedusamakazi/northwind-platform-modernization/actions/workflows/terraform.yml)
+[![e2e (kind)](https://github.com/mohammedusamakazi/muk-platform-modernization/actions/workflows/e2e-kind.yml/badge.svg)](https://github.com/mohammedusamakazi/muk-platform-modernization/actions/workflows/e2e-kind.yml)
+[![phase matrix](https://github.com/mohammedusamakazi/muk-platform-modernization/actions/workflows/phase-matrix.yml/badge.svg)](https://github.com/mohammedusamakazi/muk-platform-modernization/actions/workflows/phase-matrix.yml)
+[![terraform](https://github.com/mohammedusamakazi/muk-platform-modernization/actions/workflows/terraform.yml/badge.svg)](https://github.com/mohammedusamakazi/muk-platform-modernization/actions/workflows/terraform.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-121A2B.svg)](LICENSE)
 
 A strangler-fig migration of a small e-commerce monolith into four services, done the way you would
@@ -34,7 +34,7 @@ explanations with analogies and diagrams.
 
 ## Why this exists
 
-**Northwind Goods** (a made-up online store) runs one Python monolith on one PostgreSQL schema.
+**MUK Goods** (a made-up online store) runs one Python monolith on one PostgreSQL schema.
 It works, but:
 
 - **Every release ships everything.** A catalog copy change waits for the payments team's fix.
@@ -155,8 +155,8 @@ Redpanda). CI validates the Terraform but never applies it. Steps and costs are 
 helm `v3.22`, python3 ≥ 3.12, make. About 6 GB of free memory for the cluster.
 
 ```bash
-git clone https://github.com/mohammedusamakazi/northwind-platform-modernization.git
-cd northwind-platform-modernization
+git clone https://github.com/mohammedusamakazi/muk-platform-modernization.git
+cd muk-platform-modernization
 
 make up      # kind cluster → platform → build and load images → deploy   (~10 min)
 make smoke   # end-to-end tests through the gateway
@@ -182,7 +182,7 @@ re-deploys every phase tag.
 | 5 minutes | the consumer-group hand-over that prevents double charges: [`services/payments/app/main.py`](services/payments/app/main.py) and [phase 4](docs/phases/phase-4.md) |
 | 10 minutes | phase-aware smoke tests (routing, saga, compensation, one trace across services): [`tests/smoke`](tests/smoke) |
 | 10 minutes | event contracts and their tests: [`contracts/events`](contracts/events) |
-| a running cluster | Grafana "Northwind · Service overview" (the "who serves each route" panel) and Jaeger traces tagged `order.id` |
+| a running cluster | Grafana "MUK · Service overview" (the "who serves each route" panel) and Jaeger traces tagged `order.id` |
 
 ## Design decisions
 

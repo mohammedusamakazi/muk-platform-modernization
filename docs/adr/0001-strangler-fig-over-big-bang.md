@@ -4,7 +4,7 @@
 - **Date:** 2026-12-01
 
 ## Context
-Northwind's monolith works and earns money. Its problems (coupled releases, a checkout that holds row
+MUK's monolith works and earns money. Its problems (coupled releases, a checkout that holds row
 locks during a slow card call, catalog reads that cannot scale on their own) hurt, but none of them
 justify stopping feature work for a rewrite. Big-bang rewrites tend to run late, chase a moving target
 and switch everything over on one high-risk day.

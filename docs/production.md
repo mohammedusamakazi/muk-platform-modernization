@@ -36,7 +36,7 @@ migration would change the following.
 ## Security
 - NetworkPolicies (default deny; only the gateway reaches the services; only the owning service reaches each database).
 - mTLS between services (service mesh or Gateway API backend TLS).
-- Secrets from AWS Secrets Manager via External Secrets Operator. The Grafana admin password here is demo-only.
+- Secrets from AWS Secrets Manager via External Secrets Operator. Grafana signs in through SSO instead of its generated admin password.
 - Review and fix the checkov findings that CI reports as information.
 
 ## Observability

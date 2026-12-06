@@ -25,7 +25,7 @@ prometheus:
       limits: { memory: 1Gi }
 
 grafana:
-  adminPassword: muk-demo # demo cluster only; see docs/production.md
+  # No password in Git: the chart generates a random one into the kps-grafana Secret.
   defaultDashboardsEnabled: false
   sidecar:
     dashboards:

@@ -12,7 +12,8 @@ make down
 Open the UIs (each in its own terminal):
 
 ```bash
-kubectl -n monitoring port-forward svc/kps-grafana 3000:80          # admin / muk-demo
+kubectl -n monitoring port-forward svc/kps-grafana 3000:80          # user admin, password below
+kubectl -n monitoring get secret kps-grafana -o jsonpath='{.data.admin-password}' | base64 -d; echo
 kubectl -n observability port-forward svc/jaeger 16686:16686
 kubectl -n envoy-gateway-system port-forward \
   "svc/$(kubectl -n envoy-gateway-system get svc -l gateway.envoyproxy.io/owning-gateway-name=muk -o name | cut -d/ -f2)" 8080:80

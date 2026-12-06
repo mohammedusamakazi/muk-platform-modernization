@@ -7,7 +7,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/mohammedusamakazi/northwind-platform-modernization/services/catalog/internal/store"
+	"github.com/mohammedusamakazi/muk-platform-modernization/services/catalog/internal/store"
 )
 
 type fakeStore map[string]store.Product

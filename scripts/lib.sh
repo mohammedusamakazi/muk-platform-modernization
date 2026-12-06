@@ -7,16 +7,16 @@ set -a
 source <(grep -E '^[A-Z0-9_]+=' "$ROOT/versions.env")
 set +a
 
-NS=northwind
-CLUSTER="${CLUSTER:-northwind}"
+NS=muk
+CLUSTER="${CLUSTER:-muk}"
 PF_PIDS=()
 
 log() { printf '\n\033[1m==> %s\033[0m\n' "$*"; }
 
-# Name of the Service that Envoy Gateway created for the `northwind` Gateway.
+# Name of the Service that Envoy Gateway created for the `muk` Gateway.
 gateway_service() {
   kubectl -n envoy-gateway-system get svc \
-    -l "gateway.envoyproxy.io/owning-gateway-name=northwind,gateway.envoyproxy.io/owning-gateway-namespace=$NS" \
+    -l "gateway.envoyproxy.io/owning-gateway-name=muk,gateway.envoyproxy.io/owning-gateway-namespace=$NS" \
     -o jsonpath='{.items[0].metadata.name}'
 }
 

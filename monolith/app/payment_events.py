@@ -1,4 +1,4 @@
-"""Anti-corruption layer: LegacyPay result codes -> Northwind payment events.
+"""Anti-corruption layer: LegacyPay result codes -> MUK payment events.
 
 LegacyPay answers with two-character codes (``"00"``, ``"51"``, ...). Nothing
 outside this module may depend on them: the published events speak the

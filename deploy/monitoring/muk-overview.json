@@ -1,8 +1,8 @@
 {
-  "uid": "northwind-overview",
-  "title": "Northwind \u00b7 Service overview",
+  "uid": "muk-overview",
+  "title": "MUK \u00b7 Service overview",
   "tags": [
-    "northwind"
+    "muk"
   ],
   "timezone": "utc",
   "schemaVersion": 39,
@@ -254,7 +254,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (status) (increase(northwind_orders_total[15m]))",
+          "expr": "sum by (status) (increase(muk_orders_total[15m]))",
           "legendFormat": "{{status}}"
         }
       ]
@@ -303,7 +303,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max by (service) (northwind_outbox_pending)",
+          "expr": "max by (service) (muk_outbox_pending)",
           "legendFormat": "{{service}}"
         }
       ]
@@ -352,7 +352,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (service, event_type) (rate(northwind_events_consumed_total[1m]))",
+          "expr": "sum by (service, event_type) (rate(muk_events_consumed_total[1m]))",
           "legendFormat": "{{service}} \u00b7 {{event_type}}"
         }
       ]

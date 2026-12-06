@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://northwind.example/contracts/events/payment-declined.schema.json",
+  "$id": "https://muk.example/contracts/events/payment-declined.schema.json",
   "title": "PaymentDeclined",
   "description": "The charge was refused. Provider-specific codes never appear here (anti-corruption layer). Published on topic `payments.events`, keyed by order_id.",
   "type": "object",

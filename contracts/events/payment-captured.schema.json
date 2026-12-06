@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://northwind.example/contracts/events/payment-captured.schema.json",
+  "$id": "https://muk.example/contracts/events/payment-captured.schema.json",
   "title": "PaymentCaptured",
   "description": "The order total was charged successfully. Published on topic `payments.events`, keyed by order_id.",
   "type": "object",

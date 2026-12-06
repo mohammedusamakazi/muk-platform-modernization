@@ -1,4 +1,4 @@
-"""Northwind Goods: what is left of the legacy monolith.
+"""MUK Goods: what is left of the legacy monolith.
 
 Phase 3: catalog, inventory and orders have moved out. The monolith now only
 takes payments (through LegacyPay) and keeps its catalog endpoints as a
@@ -49,7 +49,7 @@ async def lifespan(_: FastAPI):
     engine.dispose()
 
 
-app = FastAPI(title="Northwind Goods monolith", lifespan=lifespan)
+app = FastAPI(title="MUK Goods monolith", lifespan=lifespan)
 instrument_app(app, config.SERVICE_NAME)
 for module in (catalog, payments):
     app.include_router(module.router)

@@ -1,12 +1,12 @@
-# Scrapes /metrics from every Northwind workload (monolith and services alike).
+# Scrapes /metrics from every MUK workload (monolith and services alike).
 apiVersion: monitoring.coreos.com/v1
 kind: PodMonitor
 metadata:
-  name: northwind
+  name: muk
 spec:
   selector:
     matchLabels:
-      app.kubernetes.io/part-of: northwind
+      app.kubernetes.io/part-of: muk
   podMetricsEndpoints:
     - port: http
       path: /metrics

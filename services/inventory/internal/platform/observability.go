@@ -1,4 +1,4 @@
-// Package platform holds the cross-cutting plumbing every Northwind service shares:
+// Package platform holds the cross-cutting plumbing every MUK service shares:
 // OpenTelemetry tracing, Prometheus metrics and the x-served-by header.
 // It is deliberately copied per service rather than shared as a library (see ADR 0012).
 package platform
@@ -35,12 +35,12 @@ var (
 
 	// OutboxPending is the number of outbox rows not yet published to Kafka.
 	OutboxPending = prometheus.NewGaugeVec(prometheus.GaugeOpts{
-		Name: "northwind_outbox_pending",
+		Name: "muk_outbox_pending",
 		Help: "Outbox rows not yet published to Kafka",
 	}, []string{"service"})
 	// EventsConsumed counts events handled (after deduplication).
 	EventsConsumed = prometheus.NewCounterVec(prometheus.CounterOpts{
-		Name: "northwind_events_consumed_total",
+		Name: "muk_events_consumed_total",
 		Help: "Events handled (deduplicated)",
 	}, []string{"service", "event_type"})
 )

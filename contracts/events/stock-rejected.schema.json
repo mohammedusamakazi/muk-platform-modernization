@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://northwind.example/contracts/events/stock-rejected.schema.json",
+  "$id": "https://muk.example/contracts/events/stock-rejected.schema.json",
   "title": "StockRejected",
   "description": "At least one line could not be reserved; nothing was reserved. Published on topic `inventory.events`, keyed by order_id.",
   "type": "object",

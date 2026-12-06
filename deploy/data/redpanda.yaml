@@ -48,11 +48,11 @@ spec:
             - --kafka-addr
             - internal://0.0.0.0:9092
             - --advertise-kafka-addr
-            - internal://redpanda-0.redpanda.northwind.svc.cluster.local:9092
+            - internal://redpanda-0.redpanda.muk.svc.cluster.local:9092
             - --rpc-addr
             - 0.0.0.0:33145
             - --advertise-rpc-addr
-            - redpanda-0.redpanda.northwind.svc.cluster.local:33145
+            - redpanda-0.redpanda.muk.svc.cluster.local:33145
           ports:
             - { name: kafka, containerPort: 9092 }
             - { name: admin, containerPort: 9644 }

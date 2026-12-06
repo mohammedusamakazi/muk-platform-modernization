@@ -25,7 +25,7 @@ prometheus:
       limits: { memory: 1Gi }
 
 grafana:
-  adminPassword: northwind-demo # demo cluster only; see docs/production.md
+  adminPassword: muk-demo # demo cluster only; see docs/production.md
   defaultDashboardsEnabled: false
   sidecar:
     dashboards:

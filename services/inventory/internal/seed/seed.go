@@ -10,7 +10,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/mohammedusamakazi/northwind-platform-modernization/services/inventory/internal/store"
+	"github.com/mohammedusamakazi/muk-platform-modernization/services/inventory/internal/store"
 )
 
 //go:embed stock.json

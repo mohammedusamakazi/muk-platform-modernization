@@ -13,7 +13,7 @@ import (
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/trace"
 
-	"github.com/mohammedusamakazi/northwind-platform-modernization/services/inventory/internal/platform"
+	"github.com/mohammedusamakazi/muk-platform-modernization/services/inventory/internal/platform"
 )
 
 // Handler processes one event inside the consumer's transaction. Any events it

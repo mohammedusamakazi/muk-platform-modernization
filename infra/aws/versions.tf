@@ -14,7 +14,7 @@ provider "aws" {
 
   default_tags {
     tags = {
-      Project   = "northwind-migration"
+      Project   = "muk-migration"
       ManagedBy = "terraform"
     }
   }

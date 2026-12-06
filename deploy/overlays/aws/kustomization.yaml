@@ -3,29 +3,29 @@
 # `scripts/aws-bootstrap.sh` creates the per-service database secrets and writes msk.local.env.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
-namespace: northwind
+namespace: muk
 resources:
   - ../../apps
   - ../../gateway
   - ../../monitoring
 configMapGenerator:
-  - name: northwind-config
+  - name: muk-config
     behavior: merge
     envs:
       - msk.local.env
 images:
-  - name: northwind/legacypay
-    newName: ghcr.io/mohammedusamakazi/northwind-legacypay
+  - name: muk/legacypay
+    newName: ghcr.io/mohammedusamakazi/muk-legacypay
     newTag: phase-4-services
-  - name: northwind/catalog
-    newName: ghcr.io/mohammedusamakazi/northwind-catalog
+  - name: muk/catalog
+    newName: ghcr.io/mohammedusamakazi/muk-catalog
     newTag: phase-4-services
-  - name: northwind/inventory
-    newName: ghcr.io/mohammedusamakazi/northwind-inventory
+  - name: muk/inventory
+    newName: ghcr.io/mohammedusamakazi/muk-inventory
     newTag: phase-4-services
-  - name: northwind/orders
-    newName: ghcr.io/mohammedusamakazi/northwind-orders
+  - name: muk/orders
+    newName: ghcr.io/mohammedusamakazi/muk-orders
     newTag: phase-4-services
-  - name: northwind/payments
-    newName: ghcr.io/mohammedusamakazi/northwind-payments
+  - name: muk/payments
+    newName: ghcr.io/mohammedusamakazi/muk-payments
     newTag: phase-4-services

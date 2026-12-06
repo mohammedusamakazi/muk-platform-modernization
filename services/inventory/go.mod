@@ -1,4 +1,4 @@
-module github.com/mohammedusamakazi/northwind-platform-modernization/services/inventory
+module github.com/mohammedusamakazi/muk-platform-modernization/services/inventory
 
 go 1.26.0
 

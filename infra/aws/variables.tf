@@ -7,7 +7,7 @@ variable "region" {
 variable "name" {
   description = "Name prefix for every resource."
   type        = string
-  default     = "northwind"
+  default     = "muk"
 }
 
 variable "kubernetes_version" {

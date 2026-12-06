@@ -9,7 +9,7 @@ import (
 	"log/slog"
 	"net/http"
 
-	"github.com/mohammedusamakazi/northwind-platform-modernization/services/catalog/internal/store"
+	"github.com/mohammedusamakazi/muk-platform-modernization/services/catalog/internal/store"
 )
 
 // Reader is the read side of the store, so handlers can be tested without a database.

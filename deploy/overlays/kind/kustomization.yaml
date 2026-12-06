@@ -1,16 +1,16 @@
-# Everything Northwind needs on a local or CI kind cluster.
+# Everything MUK needs on a local or CI kind cluster.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
-namespace: northwind
+namespace: muk
 resources:
   - ../../apps
   - ../../data
   - ../../gateway
   - ../../monitoring
 images:
-  - name: northwind/monolith
-    newName: ghcr.io/mohammedusamakazi/northwind-monolith
+  - name: muk/monolith
+    newName: ghcr.io/mohammedusamakazi/muk-monolith
     newTag: dev
-  - name: northwind/legacypay
-    newName: ghcr.io/mohammedusamakazi/northwind-legacypay
+  - name: muk/legacypay
+    newName: ghcr.io/mohammedusamakazi/muk-legacypay
     newTag: dev

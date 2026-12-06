@@ -1,7 +1,7 @@
 [project]
-name = "northwind-monolith"
+name = "muk-monolith"
 version = "0.1.0"
-description = "Northwind Goods legacy monolith"
+description = "MUK Goods legacy monolith"
 requires-python = ">=3.12"
 authors = [{ name = "Mohammed Usama Kazi" }]
 

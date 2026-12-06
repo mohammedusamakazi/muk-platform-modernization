@@ -1,4 +1,4 @@
-"""Northwind Goods: the legacy monolith (catalog, inventory, orders, payments in one process)."""
+"""MUK Goods: the legacy monolith (catalog, inventory, orders, payments in one process)."""
 
 import logging
 from contextlib import asynccontextmanager
@@ -25,7 +25,7 @@ async def lifespan(_: FastAPI):
     engine.dispose()
 
 
-app = FastAPI(title="Northwind Goods monolith", lifespan=lifespan)
+app = FastAPI(title="MUK Goods monolith", lifespan=lifespan)
 instrument_app(app, config.SERVICE_NAME)
 for module in (catalog, inventory, orders, payments):
     app.include_router(module.router)

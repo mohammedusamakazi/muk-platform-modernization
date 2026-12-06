@@ -5,7 +5,7 @@ metadata:
   name: storefront
 spec:
   parentRefs:
-    - name: northwind
+    - name: muk
   rules:
     - matches: [{ path: { type: PathPrefix, value: /api/products } }]
       backendRefs: [{ name: monolith, port: 8000 }]

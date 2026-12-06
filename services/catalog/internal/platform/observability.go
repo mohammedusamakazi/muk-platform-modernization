@@ -79,14 +79,24 @@ func (r *statusRecorder) WriteHeader(code int) {
 }
 
 // Wrap adds tracing, RED metrics and the x-served-by header around a mux.
-func Wrap(service string, mux *http.ServeMux) http.Handler {
+// Injected faults (see Fault) are recorded like any other 500, which is exactly
+// what a canary analysis should see.
+func Wrap(service string, mux *http.ServeMux, fault Fault) http.Handler {
 	inner := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("x-served-by", service)
 		rec := &statusRecorder{ResponseWriter: w, status: http.StatusOK}
 		started := time.Now()
-		mux.ServeHTTP(rec, r)
+		route := ""
+		if fault.hit(r.URL.Path) {
+			_, route = mux.Handler(r)
+			rec.Header().Set("Content-Type", "application/json")
+			rec.WriteHeader(http.StatusInternalServerError)
+			_, _ = rec.Write([]byte(`{"error":"injected fault"}`))
+		} else {
+			mux.ServeHTTP(rec, r)
+			route = r.Pattern // set by ServeMux, e.g. "GET /api/products/{sku}"
+		}
 
-		route := r.Pattern // set by ServeMux, e.g. "GET /api/products/{sku}"
 		if i := strings.IndexByte(route, ' '); i >= 0 {
 			route = route[i+1:]
 		}

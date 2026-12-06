@@ -42,6 +42,19 @@ curl -s localhost:8080/api/orders/<order_id>
 | 1 | Restore weights in `routes.yaml`. Instant and lossless (read-only). |
 | 2–4 | Route back **and** re-sync the data written since the cut-over (reverse backfill). Without that, prefer fixing forward. |
 
+## Fault injection (release-safety drills)
+
+The catalog service has one deliberate failure switch, off by default:
+
+| Setting | Effect |
+|---|---|
+| `FAULT_ERROR_RATE` (0 to 1, unset = 0) | That share of `/api/` requests returns HTTP 500. `/healthz` and `/metrics` are never affected, so probes keep passing and the errors show up in `http_requests_total{status="500"}`. |
+
+It exists so a release pipeline can prove that a bad version is caught and rolled back on real
+metrics. The follow-up project, [muk-delivery-platform](https://github.com/mohammedusamakazi/muk-delivery-platform),
+sets it on a canary and checks that the canary is aborted automatically. The service logs a warning
+at startup whenever it is on.
+
 ## Troubleshooting
 
 | Symptom | Check | Likely cause / fix |

@@ -5,7 +5,7 @@ migration would change the following.
 
 ## Delivery and runtime
 - **GitOps:** Argo CD with promotion by pull request and Argo Rollouts canaries gated on Prometheus
-  analysis. This is the follow-up project, `gitops-progressive-delivery`.
+  analysis. This is the follow-up project, [muk-delivery-platform](https://github.com/mohammedusamakazi/muk-delivery-platform).
 - **Supply chain:** sign images (cosign), verify signatures at admission (Kyverno), pin base images by digest
   and keep the SBOMs that CI already produces.
 - **Several replicas** with PodDisruptionBudgets, HPA on RED metrics, topology spread and resource requests

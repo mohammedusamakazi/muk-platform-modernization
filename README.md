@@ -215,7 +215,7 @@ re-deploys every phase tag.
 ## What I'd do in production
 
 The short version (the full list is in [docs/production.md](docs/production.md)):
-- GitOps with Argo CD and automated canary analysis (next project: `gitops-progressive-delivery`).
+- GitOps with Argo CD and automated canary analysis (next project: [muk-delivery-platform](https://github.com/mohammedusamakazi/muk-delivery-platform)).
 - Per-service RDS instances with IAM auth; Debezium CDC instead of a polling relay; a reverse sync so
   write-path cut-overs can roll back without losing data.
 - MSK with replication, TLS and IAM; a schema registry with compatibility rules; dead-letter topics.

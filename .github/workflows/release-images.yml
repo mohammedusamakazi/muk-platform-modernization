@@ -1,6 +1,6 @@
 # Publishes every service image to GHCR for phase tags and main, so the
 # optional AWS overlay can pull them. (Signing and GitOps promotion are the
-# subject of the follow-up project, gitops-progressive-delivery.)
+# subject of the follow-up project, muk-delivery-platform.)
 name: release images
 
 on:

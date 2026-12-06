@@ -77,13 +77,21 @@ func serve(ctx context.Context, st *store.Store) error {
 	}
 	defer func() { _ = shutdownTracing(context.Background()) }()
 
+	fault, err := platform.FaultFromEnv()
+	if err != nil {
+		return err
+	}
+	if fault.Rate() > 0 {
+		slog.Warn("fault injection is ON", "error_rate", fault.Rate())
+	}
+
 	mux := http.NewServeMux()
 	platform.RegisterOps(mux)
 	api.Routes(mux, st)
 
 	srv := &http.Server{
 		Addr:              ":8080",
-		Handler:           platform.Wrap(service, mux),
+		Handler:           platform.Wrap(service, mux, fault),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 	go func() {

@@ -2,7 +2,7 @@
 
 It exists so the migration has a realistic external dependency: form-encoded
 requests, decimal-string amounts, two-character result codes and noticeable
-latency. Northwind does not own this system and cannot change it.
+latency. MUK does not own this system and cannot change it.
 
 Rules:
 * amounts above ``LEGACYPAY_DECLINE_ABOVE`` (default 500.00) are declined with ``51``;

@@ -5,7 +5,7 @@ metadata:
   name: legacypay
   labels:
     app.kubernetes.io/name: legacypay
-    app.kubernetes.io/part-of: northwind
+    app.kubernetes.io/part-of: muk
 spec:
   replicas: 1
   selector:
@@ -15,7 +15,7 @@ spec:
     metadata:
       labels:
         app.kubernetes.io/name: legacypay
-        app.kubernetes.io/part-of: northwind
+        app.kubernetes.io/part-of: muk
     spec:
       securityContext:
         runAsNonRoot: true
@@ -23,13 +23,13 @@ spec:
           type: RuntimeDefault
       containers:
         - name: legacypay
-          image: northwind/legacypay
+          image: muk/legacypay
           ports:
             - name: http
               containerPort: 8000
           envFrom:
             - configMapRef:
-                name: northwind-config
+                name: muk-config
           env:
             - name: OTEL_SERVICE_NAME
               value: legacypay

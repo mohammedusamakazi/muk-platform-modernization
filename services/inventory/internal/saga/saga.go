@@ -16,7 +16,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/mohammedusamakazi/northwind-platform-modernization/services/inventory/internal/messaging"
+	"github.com/mohammedusamakazi/muk-platform-modernization/services/inventory/internal/messaging"
 )
 
 const producer = "inventory"

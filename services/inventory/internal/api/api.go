@@ -8,7 +8,7 @@ import (
 	"log/slog"
 	"net/http"
 
-	"github.com/mohammedusamakazi/northwind-platform-modernization/services/inventory/internal/store"
+	"github.com/mohammedusamakazi/muk-platform-modernization/services/inventory/internal/store"
 )
 
 // Reader is the read side of the store.

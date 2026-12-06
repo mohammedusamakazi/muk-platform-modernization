@@ -1,4 +1,4 @@
-"""Northwind Goods: the legacy monolith.
+"""MUK Goods: the legacy monolith.
 
 Phase 2: catalog and inventory have moved out. The monolith still owns orders
 and payments, and now talks to inventory through Redpanda events.
@@ -50,7 +50,7 @@ async def lifespan(_: FastAPI):
     engine.dispose()
 
 
-app = FastAPI(title="Northwind Goods monolith", lifespan=lifespan)
+app = FastAPI(title="MUK Goods monolith", lifespan=lifespan)
 instrument_app(app, config.SERVICE_NAME)
 for module in (catalog, orders, payments):
     app.include_router(module.router)

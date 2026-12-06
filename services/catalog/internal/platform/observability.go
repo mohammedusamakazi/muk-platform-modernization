@@ -1,4 +1,4 @@
-// Package platform holds the cross-cutting plumbing every Northwind service shares:
+// Package platform holds the cross-cutting plumbing every MUK service shares:
 // OpenTelemetry tracing, Prometheus metrics and the x-served-by header.
 // It is deliberately copied per service rather than shared as a library (see ADR 0012).
 package platform

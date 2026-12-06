@@ -2,9 +2,11 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# versions.env holds only KEY=value lines and comments, so it can be sourced directly
+# (process substitution would silently load nothing in the bash 3.2 that macOS ships).
 set -a
-# shellcheck disable=SC1090
-source <(grep -E '^[A-Z0-9_]+=' "$ROOT/versions.env")
+# shellcheck disable=SC1091
+source "$ROOT/versions.env"
 set +a
 
 NS=muk

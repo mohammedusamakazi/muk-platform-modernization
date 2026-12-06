@@ -6,7 +6,7 @@ metadata:
   name: catalog-backfill
   labels:
     app.kubernetes.io/name: catalog-backfill
-    app.kubernetes.io/part-of: northwind-migration
+    app.kubernetes.io/part-of: muk-migration
 spec:
   backoffLimit: 6
   template:
@@ -21,7 +21,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: backfill
-          image: northwind/catalog
+          image: muk/catalog
           args: ["backfill"]
           env:
             - name: DATABASE_URL

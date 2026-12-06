@@ -83,19 +83,19 @@ jobs:
           context: ${{ inputs.path }}
           load: true
           push: false
-          tags: northwind-${{ inputs.service }}:ci
+          tags: muk-${{ inputs.service }}:ci
           cache-from: type=gha,scope=${{ inputs.service }}
           cache-to: type=gha,mode=max,scope=${{ inputs.service }}
       - name: Scan image (Trivy)
         uses: aquasecurity/trivy-action@v0.35.0
         with:
-          image-ref: northwind-${{ inputs.service }}:ci
+          image-ref: muk-${{ inputs.service }}:ci
           severity: HIGH,CRITICAL
           ignore-unfixed: true
           exit-code: "1"
       - name: Generate SBOM (Syft, SPDX)
         uses: anchore/sbom-action@v0.24.3
         with:
-          image: northwind-${{ inputs.service }}:ci
+          image: muk-${{ inputs.service }}:ci
           format: spdx-json
           artifact-name: sbom-${{ inputs.service }}.spdx.json

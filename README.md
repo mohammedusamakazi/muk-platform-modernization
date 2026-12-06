@@ -1,4 +1,4 @@
-# Northwind Goods · monolith to microservices · Phase 1 of 4
+# MUK Goods · monolith to microservices · Phase 1 of 4
 
 > You are on tag **`phase-1-catalog`**. The full write-up (architecture, ADRs, diagrams) lives on the
 > `main` branch README. Each phase tag deploys and passes the same end-to-end smoke tests.

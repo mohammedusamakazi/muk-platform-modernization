@@ -24,7 +24,7 @@ HTTP_REQUESTS = Counter(
 HTTP_LATENCY = Histogram(
     "http_request_duration_seconds", "HTTP request latency", ["service", "method", "route"]
 )
-ORDERS = Counter("northwind_orders_total", "Orders by final status", ["service", "status"])
+ORDERS = Counter("muk_orders_total", "Orders by final status", ["service", "status"])
 
 _SKIP = {"/metrics", "/healthz"}
 

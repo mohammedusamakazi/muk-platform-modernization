@@ -1,10 +1,10 @@
-# Northwind Goods: monolith-to-microservices migration.
+# MUK Goods: monolith-to-microservices migration.
 # Prerequisites: Docker, kind, kubectl, helm, python3 (versions pinned in versions.env).
 
 include versions.env
 export
 
-CLUSTER ?= northwind
+CLUSTER ?= muk
 
 .PHONY: help up cluster platform images deploy smoke load diagnose down
 

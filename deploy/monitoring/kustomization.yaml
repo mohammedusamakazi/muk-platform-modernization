@@ -3,9 +3,9 @@ kind: Kustomization
 resources:
   - podmonitor.yaml
 configMapGenerator:
-  - name: northwind-dashboard
+  - name: muk-dashboard
     files:
-      - northwind-overview.json
+      - muk-overview.json
     options:
       disableNameSuffixHash: true
       labels:
